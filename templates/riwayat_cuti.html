@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Cuti</title>
+    <style>
+        /* Reset dasar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh; /* Gunakan min-height agar bisa scroll */
+            background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1757145957/bg_vgrbsv.webp") repeat-y center top / cover;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 30px 10px;
+            color: #fff;
+        }
+        
+        /* Overlay (jika diperlukan, tambahkan div overlay di HTML) */
+        /* .overlay { ... } */
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            width: 100%;
+            background: rgba(10, 25, 47, 0.85);
+            backdrop-filter: blur(6px);
+            padding: 30px;
+            border-radius: 16px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .header h1 { 
+            font-size: 26px; 
+            margin: 0; /* Pastikan tidak ada margin default */
+        }
+        .header a {
+            text-decoration: none;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background 0.3s;
+            white-space: nowrap; /* Mencegah tombol patah baris */
+        }
+        .header a:hover { background: rgba(255,255,255,0.2); }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 12px;
+            text-align: left;
+            vertical-align: top; /* Jaga alignment ke atas */
+        }
+        th { background: rgba(255,255,255,0.1); }
+        tr:nth-child(even) { background: rgba(255,255,255,0.05); }
+
+        /* --- PENAMBAHAN STYLE ICON --- */
+        .bukti-icons { text-align: center; white-space: nowrap; }
+        .bukti-icons a { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 0 4px; text-decoration: none; background-color: rgba(255, 255, 255, 0.05); border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.2); transition: all 0.3s ease; color: #8799b0; }
+        .bukti-icons a:hover { background-color: rgba(0, 123, 255, 0.2); color: #fff; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3); }
+        .icon { width: 18px; height: 18px; stroke-width: 2; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+        /* --- AKHIR PENAMBAHAN --- */
+
+
+        /* =================================================================== */
+        /* ==                             RESPONSIVE STYLES (MOBILE)        == */
+        /* =================================================================== */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px 5px; /* Kurangi padding body di mobile */
+            }
+
+            .container {
+                padding: 15px; /* Kurangi padding container di mobile */
+            }
+
+            /* --- Header Responsif --- */
+            .header {
+                flex-direction: column; /* Tumpuk judul dan tombol ke bawah */
+                align-items: flex-start; /* Ratakan kiri */
+                gap: 15px; /* Beri jarak antara judul dan tombol */
+            }
+
+            .header h1 {
+                font-size: 22px; /* Perkecil font judul */
+            }
+            
+            .header a {
+                width: 100%; /* Buat tombol full width */
+                text-align: center;
+            }
+
+            /* --- Tabel Responsif (Card Stack Method) --- */
+            table {
+                border: 0; 
+            }
+
+            table thead {
+                /* Sembunyikan header tabel di mobile */
+                border: none;
+                clip: rect(0 0 0 0);
+                height: 1px;
+                margin: -1px;
+                overflow: hidden;
+                padding: 0;
+                position: absolute;
+                width: 1px;
+            }
+
+            table tr {
+                display: block;
+                margin-bottom: 15px;
+                border-radius: 8px;
+                border: 1px solid rgba(255,255,255,0.2);
+                background: rgba(255,255,255,0.03); 
+            }
+            
+            table td {
+                display: block; 
+                text-align: right; 
+                position: relative;
+                padding-left: 50%; 
+                border-bottom: 1px dotted rgba(255,255,255,0.1);
+            }
+
+            table td:last-child {
+                border-bottom: 0; 
+            }
+
+            table td::before {
+                /* Buat label dari atribut data-label */
+                content: attr(data-label);
+                position: absolute;
+                left: 10px;
+                width: calc(50% - 20px); 
+                padding-right: 10px;
+                white-space: nowrap;
+                text-align: left; 
+                font-weight: bold;
+                color: #c0c0c0; 
+            }
+            
+            /* Penyesuaian untuk sel 'colspan' pada baris "Tidak ada data" */
+            td[colspan="4"] {
+                text-align: center;
+                padding-left: 12px; /* Reset padding kiri */
+            }
+            td[colspan="4"]::before {
+                display: none; /* Sembunyikan label pseudo untuk sel colspan */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Riwayat Cuti: {{ nama_pengguna }}</h1>
+            <a href="javascript:history.back()">Kembali</a>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Jenis Cuti</th>
+                    <th>Rentang Tanggal</th>
+                    <th>Alasan</th>
+                    <th>Lihat Bukti</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cuti in riwayat %}
+                <tr>
+                    <td data-label="Jenis Cuti">{{ cuti.jenis_cuti }}</td>
+                    <td data-label="Rentang Tanggal">{{ cuti.tanggal_mulai }} s/d {{ cuti.tanggal_selesai }}</td>
+                    <td data-label="Alasan">{{ cuti.alasan_cuti or '-' }}</td>
+                    <td data-label="Lihat Bukti" class="bukti-icons">
+                        {% if cuti.file_surat_cuti %}
+                            <a href="{{ url_for('serve_file', sub_path=cuti.file_surat_cuti) }}" target="_blank" title="Lihat Bukti">
+                                <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </a>
+                            <a href="{{ url_for('serve_file', sub_path=cuti.file_surat_cuti) }}" download title="Unduh Bukti">
+                                <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center;">Tidak ada riwayat cuti yang ditemukan.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

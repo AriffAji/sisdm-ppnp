@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Data Kehadiran - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        /* Reset dasar */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* Ini adalah aturan untuk BODY */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            /* Background halaman TETAP SAMA sesuai permintaan Anda */
+            background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1757145957/bg_vgrbsv.webp") repeat-y center top / cover;
+            padding: 30px 15px;
+            color: #333; /* Warna teks default jadi gelap */
+        } 
+        /* ATURAN BODY SELESAI DAN DITUTUP DI SINI */
+
+
+        /* ATURAN .overlay DIMULAI SETELAH body */
+        .overlay {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: -1;
+        }
+
+        /* Container Utama - TEMA PUTIH */
+        .main-container {
+            background: #ffffff; /* Latar belakang KONTEN jadi PUTIH */
+            padding: 30px 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            animation: fadeIn 0.8s ease-in-out;
+            border: 1px solid #ddd; /* Border abu-abu muda */
+            width: 100%;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Judul dan Teks - Warna Gelap */
+        h2 { margin: 0 0 15px 0; font-size: 24px; color: #111; font-weight: 600; }
+        p { margin-bottom: 20px; color: #333; font-size: 15px; }
+        code { color: #d63384; background-color: #f8f9fa; padding: 0.2em 0.4em; border-radius: 3px;}
+
+        /* Formulir Filter */
+        .filter-form {
+            background: #f8f9fa; /* Latar abu-abu sangat muda */
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid #eee;
+        }
+        .filter-form .form-label { font-size: 14px; color: #212529; margin-bottom: 6px; }
+        .filter-form .form-control, .filter-form .form-select {
+            background-color: #fff; border-color: #ced4da;
+            color: #212529; /* Teks input jadi hitam */
+            font-size: 14px; padding: 8px 12px;
+        }
+         .filter-form .form-control::placeholder { color: #6c757d; }
+         .filter-form .form-control:focus, .filter-form .form-select:focus {
+            background-color: #fff; border-color: #86b7fe; /* Focus biru standar */
+            box-shadow: 0 0 0 0.25rem rgba(13,110,253,.25); 
+            color: #212529;
+        }
+        /* Tombol Filter - Standar Bootstrap */
+        .filter-form .btn-primary {
+            background: #0d6efd; border-color: #0d6efd; padding: 8px 15px; color: #fff;
+        }
+         .filter-form .btn-primary:hover { background: #0b5ed7; border-color: #0a58ca; }
+
+        /* Tombol-tombol Standar (Tanpa gradien) */
+        .btn-success { background: #198754; border-color: #198754; padding: 10px 20px; color: #fff; }
+        .btn-success:hover { background: #157347; border-color: #146c43; }
+        .btn-sm { padding: 4px 8px; font-size: 13px; }
+        .btn-warning { background: #ffc107; border-color: #ffc107; color: #000; }
+        .btn-warning:hover { background: #ffca2c; border-color: #ffc720; }
+        .btn-danger { background: #dc3545; border-color: #dc3545; color: #fff; }
+        .btn-danger:hover { background: #bb2d3b; border-color: #b02a37; }
+        .btn-secondary { background: #6c757d; border-color: #6c757d; color: #fff; }
+        .btn-secondary:hover { background: #5c636a; border-color: #565e64; }
+
+
+        /* Tabel - TEMA PUTIH */
+        .table { color: #212529; /* Teks tabel HITAM */ border-color: #dee2e6; }
+        .table th { color: #212529; background-color: #f8f9fa; border-color: #dee2e6; font-weight: 600; font-size: 14px; }
+        .table td { border-color: #dee2e6; font-size: 14px; vertical-align: middle; color: #212529; } /* Teks tabel HITAM */
+        .table-striped > tbody > tr:nth-of-type(odd) > * { background-color: rgba(0, 0, 0, 0.05); } /* Garis belang standar */
+        
+        /* Paginasi - TEMA PUTIH */
+        .pagination { display: flex; justify-content: center; padding: 20px 0; gap: 5px; list-style: none; }
+        .page-item .page-link {
+            position: relative; display: block; padding: 0.5rem 0.9rem;
+            text-decoration: none; 
+            background-color: #fff;
+            border: 1px solid #dee2e6; 
+            color: #0d6efd; /* Tautan paginasi biru */
+            transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+            border-radius: 8px; font-size: 14px;
+        }
+        .page-item .page-link:hover { z-index: 2; color: #0a58ca; background-color: #e9ecef; border-color: #dee2e6; }
+        .page-item.active .page-link { z-index: 3; color: #fff; background: #0d6efd; border-color: #0d6efd; font-weight: bold; }
+        .page-item.disabled .page-link { color: #6c757d; pointer-events: none; background-color: #fff; border-color: #dee2e6; }
+        .page-item:first-child .page-link { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+        .page-item:last-child .page-link { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+
+        /* Flash Messages - TEMA PUTIH */
+        .alert { border: 1px solid transparent; }
+        .alert-danger { color: #842029; background-color: #f8d7da; border-color: #f5c2c7; }
+        .alert-success { color: #0f5132; background-color: #d1e7dd; border-color: #badbcc; }
+        .alert-warning { color: #664d03; background-color: #fff3cd; border-color: #ffecb5; }
+        .alert .btn-close { color: #000; } /* Buat tombol close terlihat */
+
+
+        /* Garis pemisah HR */
+        hr { border: 0; height: 1px; background-color: #dee2e6; margin: 30px 0;}
+
+        /* Style tambahan untuk Form Kahar */
+        .kahar-box .form-label {
+            font-weight: 600; 
+            color: #493702;
+        }
+        .kahar-box .form-check-label {
+            color: #212529;
+        }
+        .kahar-box .form-check-label small {
+            color: #555;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+
+    <div class="main-container"> 
+        <h2>Kelola Data Kehadiran</h2>
+        <p>Halaman ini menampilkan data dari tabel <code>attendance</code> dan memungkinkan Anda memfilter, menambah, mengedit, atau menghapus data.</p>
+
+        <form method="POST" class="row g-3 mb-4 filter-form">
+            <div class="col-md-3">
+                <label for="search_query" class="form-label">Cari NIP/Nama</label>
+                <input type="text" class="form-control form-control-sm" id="search_query" name="search_query" value="{{ search_query }}">
+            </div>
+            <div class="col-md-3">
+                <label for="search_start_date" class="form-label">Dari Tanggal</label>
+                <input type="date" class="form-control form-control-sm" id="search_start_date" name="search_start_date" value="{{ search_start_date }}">
+            </div>
+            <div class="col-md-3">
+                <label for="search_end_date" class="form-label">Sampai Tanggal</label>
+                <input type="date" class="form-control form-control-sm" id="search_end_date" name="search_end_date" value="{{ search_end_date }}">
+            </div>
+            <div class="col-md-2">
+                <label for="search_status" class="form-label">Status</label>
+                <input type="text" class="form-control form-control-sm" id="search_status" name="search_status" value="{{ search_status }}" placeholder="Contoh: Disetujui, Menunggu...">
+            </div>
+            <div class="col-md-1 align-self-end">
+                <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+            </div>
+        </form>
+
+        <div class="alert alert-warning p-4 kahar-box">
+            <h4 class="alert-heading">Persetujuan Kahar (Force Majeure)</h4>
+            <p>
+                Gunakan form ini jika terjadi gangguan sistem (mati listrik, mesin error).
+                Sistem akan secara cerdas menyetujui/menolak data berdasarkan kondisi yang Anda pilih.
+            </p>
+            
+            <form action="{{ url_for('admin_force_approve_day') }}" method="POST" 
+                  onsubmit="return confirm('ANDA YAKIN? Aksi ini akan mengubah data bermasalah pada tanggal yang dipilih. Aksi ini tidak dapat dibatalkan.');">
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="tanggal_kejadian" class="form-label">Tanggal Kejadian:</label>
+                            <input type="date" name="tanggal_kejadian" id="tanggal_kejadian" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="keterangan" class="form-label">Keterangan (Alasan):</label>
+                            <input type="text" name="keterangan" id="keterangan" class="form-control" 
+                                   value="Gangguan Sistem (Mati Listrik)" required>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Pilih Jenis Gangguan (Wajib):</label>
+                        
+                        <div class="form-check p-3 bg-white border rounded">
+                            <input class="form-check-input" type="radio" name="jenis_gangguan" id="radio_sebagian" value="sebagian" required>
+                            <label class="form-check-label" for="radio_sebagian">
+                                <strong>Kondisi 1: Mati Jam Masuk/Pulang (Sebagian)</strong>
+                                <small class="text-muted d-block">
+                                    Logika: Hanya setujui jika dosen punya 1 rekaman (masuk ATAU pulang). Jika keduanya kosong, akan ditolak.
+                                </small>
+                            </label>
+                        </div>
+                        
+                        <div class="form-check p-3 mt-2 bg-white border rounded">
+                            <input class="form-check-input" type="radio" name="jenis_gangguan" id="radio_total" value="total" required>
+                            <label class="form-check-label" for="radio_total">
+                                <strong>Kondisi 2: Mati Seharian Penuh</strong>
+                                <small class="text-muted d-block">
+                                    Logika: Setujui SEMUA data bermasalah, termasuk yang tidak punya rekaman sama sekali (Alpha).
+                                </small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 text-end">
+                    <button type="submit" class="btn btn-warning btn-lg" style="color: #000; font-weight: bold;">
+                        Proses Persetujuan Kahar
+                    </button>
+                </div>
+            </form>
+        </div>
+        <hr> 
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+             <a href="{{ url_for('admin_add_attendance_form') }}" class="btn btn-success">
+                 + Tambah Data Kehadiran Manual
+             </a>
+             <p class="mb-0" style="color: #333;">Total data ditemukan: <strong>{{ total_records }}</strong></p>
+        </div>
+
+         {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                   <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped table-hover">
+                <thead class="thead-dark"> 
+                    <tr>
+                        <th>RowID</th>
+                        <th>NIP</th>
+                        <th>Nama Lengkap</th>
+                        <th>Jurusan</th>
+                        <th>Tanggal</th>
+                        <th>Jam Masuk</th>
+                        <th>Jam Pulang</th>
+                        <th>Status</th>
+                        <th>Keterangan</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if records %}
+                        {% for record in records %}
+                            <tr>
+                                <td>{{ record.rowid }}</td>
+                                <td>{{ record.nip }}</td>
+                                <td>{{ record.nama_lengkap }}</td>
+                                <td>{{ record.jurusan if record.jurusan else '-'}}</td>
+                                <td>{{ record.tanggal | format_tanggal_indo if record.tanggal else '-' }}</td>
+                                <td>{{ record['jam masuk'][:8] if record['jam masuk'] else '-' }}</td>
+                                <td>{{ record['jam pulang'][:8] if record['jam pulang'] else '-' }}</td>
+                                <td>{{ record.status if record.status else '-' }}</td>
+                                <td>{{ record.keterangan if record.keterangan else '-' }}</td>
+                                <td>
+                                    <a href="{{ url_for('admin_edit_attendance_form', rowid=record.rowid) }}" class="btn btn-warning btn-sm me-1" title="Edit Data">Edit</a>
+                                    <form action="{{ url_for('admin_delete_attendance_action', rowid=record.rowid) }}" method="POST" style="display: inline;" onsubmit="return confirm('Anda yakin ingin menghapus data kehadiran ini secara permanen?');">
+                                        <button type="submit" class="btn btn-danger btn-sm" title="Hapus Data">Hapus</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="10" class="text-center" style="color: #6c757d;">Tidak ada data kehadiran yang cocok dengan filter Anda.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if total_pages > 1 %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {% if current_page == 1 %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('admin_manage_attendance', page=current_page-1) }}" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+                {% set page_window = 2 %} 
+                {% set show_first = (current_page - page_window) > 1 %}
+                {% set show_last = (current_page + page_window) < total_pages %}
+                {% set start_page = [1, current_page - page_window] | max %}
+                {% set end_page = [total_pages, current_page + page_window] | min %}
+
+                {% if show_first %}
+                    <li class="page-item"><a class="page-link" href="{{ url_for('admin_manage_attendance', page=1) }}">1</a></li>
+                    {% if (current_page - page_window) > 2 %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endif %}
+
+                {% for p in range(start_page, end_page + 1) %}
+                    <li class="page-item {% if p == current_page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('admin_manage_attendance', page=p) }}">{{ p }}</a>
+                    </li>
+                {% endfor %}
+
+                {% if show_last %}
+                    {% if (current_page + page_window) < total_pages - 1 %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                    <li class="page-item"><a class="page-link" href="{{ url_for('admin_manage_attendance', page=total_pages) }}">{{ total_pages }}</a></li>
+                {% endif %}
+
+                <li class="page-item {% if current_page == total_pages %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('admin_manage_attendance', page=current_page+1) }}" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+
+        <hr> 
+        <a href="{{ url_for('dashboard_admin') }}" class="btn btn-secondary mt-3">Kembali ke Dashboard Admin</a>
+
+    </div> <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

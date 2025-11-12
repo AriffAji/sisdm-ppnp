@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atur Status Klarifikasi</title>
+    <style>
+/* =================================================================== */
+/* ==      STYLES BARU UNTUK ATUR STATUS KLARIFIKASI (v3 - LOGIKA DIPERBAIKI)     == */
+/* =================================================================== */
+
+/* --- 1. Reset & Layout Dasar --- */
+* { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+}
+body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    min-height: 100vh; 
+    background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1757145957/bg_vgrbsv.webp") repeat-y center top / cover; 
+    display: flex; 
+    justify-content: center; 
+    align-items: flex-start;
+    padding: 30px 10px; 
+    color: #e0e0e0; 
+}
+.overlay { 
+    position: fixed; 
+    top: 0; left: 0; 
+    width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.6); 
+    z-index: -1;
+}
+.container { 
+    position: relative; 
+    max-width: 900px;
+    width: 100%; 
+    background: rgba(10, 25, 47, 0.85); 
+    backdrop-filter: blur(8px); 
+    padding: 30px; 
+    border-radius: 16px; 
+    border: 1px solid rgba(255, 255, 255, 0.1); 
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3); 
+    animation: fadeIn 0.8s ease-in-out; 
+    margin-top: 20px;
+}
+@keyframes fadeIn { 
+    from { opacity: 0; transform: translateY(-20px); } 
+    to { opacity: 1; transform: translateY(0); } 
+}
+
+/* --- 2. Header --- */
+.header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    border-bottom: 1px solid rgba(255,255,255,0.2); 
+    padding-bottom: 15px; 
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+.header h1 { 
+    font-size: 26px; 
+    font-weight: 600; 
+    color: #fff; 
+}
+
+/* --- 3. Sistem Tombol --- */
+.btn {
+    display: inline-block;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    color: #fff;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.3s, background 0.3s;
+}
+.btn:hover {
+    transform: translateY(-2px);
+}
+.btn-primary { background: linear-gradient(135deg, #007bff, #0056b3); }
+.btn-primary:hover { box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4); }
+
+/* Tombol Aksi Bantuan */
+.button-helpers {
+    margin-top: 25px;
+    margin-bottom: 15px; 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 10px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 20px;
+}
+/* --- PERUBAHAN WARNA TOMBOL BANTUAN --- */
+.btn-helper-select { background: #007bff; } /* Aktifkan Semua (Biru) */
+.btn-helper-deselect { background: #6c757d; } /* Nonaktifkan Semua (Abu-abu) */
+.btn-helper-invert { background: #ffc107; color: #333; }
+.btn-helper-invert:hover { box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3); }
+.btn-helper-select:hover { box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4); }
+.btn-helper-deselect:hover { box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4); }
+
+/* Tombol Submit Utama */
+.btn-submit { 
+    background: linear-gradient(135deg, #28a745, #218838); 
+    padding: 12px 25px; 
+    font-size: 16px;
+    width: 100%;
+}
+.btn-submit:hover { box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4); }
+
+
+/* --- 4. Flash Messages --- */
+.flash-messages { list-style: none; padding: 0; margin-bottom: 20px; }
+.flash-messages li { 
+    padding: 12px 20px; 
+    margin-bottom: 10px; 
+    border-radius: 8px; 
+    border-left: 5px solid; 
+    font-size: 15px;
+}
+.flash-messages .success { 
+    background-color: rgba(25,135,84,0.3); 
+    border-color: #28a745; 
+    color: #00ffb3; 
+}
+.flash-messages .error { 
+    background-color: rgba(220,53,69,0.3); 
+    border-color: #dc3545; 
+    color: #ff6b6b; 
+}
+
+/* --- 5. Grid Bulan --- */
+.month-grid-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+.month-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.3s;
+    cursor: pointer;
+}
+.month-card:hover {
+    background: rgba(255,255,255,0.1);
+}
+.month-name {
+    font-weight: 500;
+    font-size: 15px;
+    padding-right: 10px;
+}
+.no-months-text {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 20px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+}
+
+/* --- 5b. Toggle Switch (LOGIKA WARNA DIPERBAIKI) --- */
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 28px;
+    flex-shrink: 0;
+}
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+/* Latar belakang (NONAKTIF/TERKUNCI = ABU-ABU) */
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #6c757d; /* <-- ABU-ABU (NONAKTIF/TERKUNCI) */
+    transition: 0.4s;
+    border-radius: 28px;
+}
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+}
+
+/* Saat di-check (AKTIF/TERBUKA = BIRU) */
+input:checked + .slider {
+    background-color: #007bff; /* <-- BIRU (AKTIF/TERBUKA) */
+}
+input:checked + .slider:before {
+    transform: translateX(22px);
+}
+
+/* --- 6. Desain Responsif --- */
+@media (max-width: 900px) {
+    .container { max-width: 800px; }
+    .month-grid-container { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 768px) {
+    body { padding: 15px 5px; }
+    .container { padding: 15px; }
+    .header { flex-direction: column; align-items: stretch; text-align: center; }
+    .header h1 { font-size: 22px; margin-bottom: 10px; }
+    .header .btn { width: 100%; margin-bottom: 10px; }
+    .btn-submit { width: 100%; max-width: none; }
+    .month-grid-container { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+    .month-grid-container { grid-template-columns: 1fr; }
+    .month-name { font-size: 14px; }
+}
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="header">
+            <h1>Atur Status Klarifikasi Bulanan</h1>
+            <a href="{{ url_for('dashboard_admin') }}" class="btn">Kembali ke Dashboard Admin</a>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}<ul class="flash-messages">
+            {% for category, message in messages %}<li class="{{ category }}">{{ message }}</li>{% endfor %}
+          </ul>{% endif %}
+        {% endwith %}
+        
+        <p style="margin-bottom: 25px;">
+            Gunakan tombol di bawah untuk mengunci (tombol **NONAKTIF/Abu-abu**) atau membuka (tombol **AKTIF/Biru**) kemampuan dosen untuk mengajukan klarifikasi.
+        </p>
+
+        <form method="post">
+            
+            <div class="month-grid-container">
+                
+                {% for month in all_months %}
+                
+                <label class="month-card">
+                    <span class="month-name">{{ month | format_bulan_tahun_indo }}</span>
+                    
+                    <div class="toggle-switch">
+                        <input type="checkbox" name="unlocked_months" value="{{ month }}"
+                               {% if month not in locked_settings %}checked{% endif %}>
+                        <span class="slider"></span>
+                    </div>
+
+                </label>
+                
+                {% else %}
+                <div class="no-months-text">
+                    Tidak ada data bulan yang bisa diatur.
+                </div>
+                {% endfor %}
+
+            </div> <div class="button-helpers">
+                <button type="button" id="btn-select-all" class="btn btn-helper-select">
+                    Aktifkan Semua (Buka)
+                </button>
+                <button type="button" id="btn-deselect-all" class="btn btn-helper-deselect">
+                    Nonaktifkan Semua (Kunci)
+                </button>
+                <button type="button" id="btn-invert" class="btn btn-helper-invert">
+                    Balikkan Pilihan
+                </button>
+            </div>
+            
+            <button type="submit" class="btn btn-submit">Simpan Perubahan</button>
+
+        </form>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkAllBtn = document.getElementById('btn-select-all');
+        const uncheckAllBtn = document.getElementById('btn-deselect-all');
+        const invertBtn = document.getElementById('btn-invert');
+        
+        // Target input diubah ke 'unlocked_months'
+        const allCheckboxes = document.querySelectorAll('input[name="unlocked_months"]');
+
+        checkAllBtn.addEventListener('click', function() {
+            allCheckboxes.forEach(function(checkbox) {
+                checkbox.checked = true;
+            });
+        });
+
+        uncheckAllBtn.addEventListener('click', function() {
+            allCheckboxes.forEach(function(checkbox) {
+                checkbox.checked = false;
+            });
+        });
+
+        invertBtn.addEventListener('click', function() {
+            allCheckboxes.forEach(function(checkbox) {
+                checkbox.checked = !checkbox.checked; 
+            });
+        });
+    });
+    </script>
+</body>
+</html>

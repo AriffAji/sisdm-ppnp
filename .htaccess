@@ -1,0 +1,17 @@
+# Matikan directory listing
+Options -Indexes
+
+# Aktifkan rewrite
+RewriteEngine On
+
+# Biarkan akses ke file maintenance.html dan asset (css/js/gambar)
+RewriteCond %{REQUEST_URI} !^/maintenance.html$ [NC]
+RewriteCond %{REQUEST_URI} !\.(css|js|png|jpg|jpeg|gif|svg|webp)$ [NC]
+
+# Redirect semua request lainnya ke maintenance.html dengan status 503
+RewriteRule ^.*$ /maintenance.html [R=503,L]
+
+# Header untuk crawlers, beri tahu retry-after (detik)
+<IfModule mod_headers.c>
+  Header always set Retry-After "3600"
+</IfModule>

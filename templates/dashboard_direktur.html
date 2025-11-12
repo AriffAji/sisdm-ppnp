@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Direktur</title>
+    <style>
+/* =================================================================== */
+/* ==                  STYLES UNTUK DASHBOARD DIREKTUR              == */
+/* =================================================================== */
+
+/* --- 1. Variabel & Reset Dasar --- */
+:root {
+    --bg-container: rgba(10, 25, 47, 0.85);
+    --bg-element-light: rgba(255, 255, 255, 0.05);
+    --border-color: rgba(255, 255, 255, 0.2);
+    --text-primary: #ffffff;
+    --text-secondary: #e0e0e0;
+    --text-muted: rgba(255, 255, 255, 0.6);
+    --primary-color: #0d6efd;
+    --warning-color: #ffc107;
+    --border-radius-main: 16px;
+    --border-radius-element: 8px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- 2. Layout Utama --- */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1757145957/bg_vgrbsv.webp") fixed center top / cover;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px 10px;
+    color: var(--text-secondary);
+}
+
+.overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6);
+    z-index: -1;
+}
+
+.container {
+    position: relative;
+    max-width: 1000px;
+    width: 100%;
+    background: var(--bg-container);
+    backdrop-filter: blur(8px);
+    padding: 30px;
+    border-radius: var(--border-radius-main);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+/* --- 3. Header & Judul --- */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+.header h1 {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+h2 {
+    margin: 30px 0 15px 0;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 8px;
+    font-size: 22px;
+    color: var(--text-primary);
+}
+h2:first-of-type {
+    margin-top: 0;
+}
+
+/* --- 4. Tombol (Button) & Ikon --- */
+.btn {
+    display: inline-block;
+    padding: 10px 18px;
+    border: none;
+    border-radius: var(--border-radius-element);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-primary);
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.3s;
+}
+.btn:hover {
+    transform: translateY(-2px);
+}
+.btn-primary { background: linear-gradient(135deg, #0d6efd, #0a58ca); }
+.btn-primary:hover { box-shadow: 0 4px 15px rgba(13, 110, 253, 0.4); }
+.btn-success { background: linear-gradient(135deg, #198754, #146c43); }
+.btn-success:hover { box-shadow: 0 4px 15px rgba(25, 135, 84, 0.4); }
+.btn-danger { background: linear-gradient(135deg, #dc3545, #b02a37); }
+.btn-danger:hover { box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4); }
+.btn-info { background: linear-gradient(135deg, #0dcaf0, #0a99b8); }
+.btn-info:hover { box-shadow: 0 4px 15px rgba(13, 202, 240, 0.4); }
+
+td .btn {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+.action-icons {
+    text-align: center;
+}
+.btn-icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 36px;
+    height: 36px;
+    background: rgba(255,255,255,0.08);
+    color: #a0cfff;
+    border-radius: var(--border-radius-element);
+    text-decoration: none;
+    transition: background-color .2s, color .2s, transform .2s;
+}
+.btn-icon:hover {
+    background: rgba(102,178,255,.2);
+    color: var(--text-primary);
+    transform: scale(1.1);
+}
+
+/* --- 5. Elemen UI (Info Box, Pengumuman, Cuti Summary) --- */
+.info-box {
+    background: var(--bg-element-light);
+    border-left: 5px solid var(--primary-color);
+    padding: 15px;
+    border-radius: var(--border-radius-element);
+    margin-bottom: 20px;
+}
+.info-box p { margin: 6px 0; }
+
+.announcement-box {
+    background: rgba(255, 193, 7, 0.15);
+    border-left: 5px solid var(--warning-color);
+    padding: 15px;
+    border-radius: var(--border-radius-element);
+    margin-bottom: 20px;
+}
+.announcement-box p { margin: 0; }
+.announcement-box p.title { color: var(--warning-color); font-weight: bold; margin-bottom: 5px; }
+.announcement-box p.content { white-space: pre-wrap; }
+
+.cuti-summary {
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: var(--bg-element-light);
+    border-radius: var(--border-radius-element);
+}
+.cuti-summary > div p:first-child { margin: 0; font-size: 12px; color: var(--text-muted); }
+.cuti-summary > div p:last-child { margin: 0; font-size: 20px; font-weight: bold; }
+.cuti-summary > div:last-child p:last-child { color: #79ffcb; } /* Warna Sisa Cuti */
+
+/* --- 6. Tabel --- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+th, td {
+    border: 1px solid var(--border-color);
+    padding: 12px 15px;
+    text-align: left;
+    vertical-align: middle;
+}
+th {
+    background: rgba(255,255,255,0.1);
+    font-weight: 600;
+}
+tr:nth-child(even) {
+    background: var(--bg-element-light);
+}
+.status-red, .red { background-color: rgba(220,53,69,0.2); color: #ff8a8a; }
+.status-green, .green { background-color: rgba(25,135,84,0.2); color: #79ffcb; }
+.status-yellow, .yellow { background-color: rgba(255,193,7,0.2); color: #ffdd57; }
+
+/* --- 7. Modal --- */
+.modal-backdrop {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 15px;
+}
+.modal-content {
+    background: var(--bg-container);
+    padding: 25px;
+    border-radius: var(--border-radius-main);
+    border: 1px solid var(--border-color);
+    width: 100%;
+    max-width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: fadeIn 0.3s ease-out;
+}
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+.modal-header h3 {
+    font-size: 20px;
+    margin: 0;
+    color: var(--text-primary);
+}
+.close-btn {
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--text-muted);
+    line-height: 1;
+    transition: color 0.2s, transform 0.2s;
+}
+.close-btn:hover {
+    color: var(--text-primary);
+    transform: rotate(90deg);
+}
+.modal-body h4 { margin: 20px 0 10px 0; }
+
+/* =================================================================== */
+/* ==                 TAMPILAN RESPONSIVE (MOBILE)                  == */
+/* =================================================================== */
+@media (max-width: 768px) {
+    body {
+        padding: 15px 5px;
+    }
+    .container {
+        padding: 20px 15px;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .header h1 {
+        text-align: center;
+        font-size: 22px;
+    }
+    .header-actions {
+        justify-content: center;
+        width: 100%;
+    }
+    .header-actions .btn {
+        flex-grow: 1; /* Membuat tombol memenuhi ruang */
+        text-align: center;
+    }
+
+    h2 { font-size: 20px; }
+
+    /* Tabel menjadi tumpukan kartu */
+    .container table thead, .modal-content table thead {
+        display: none;
+    }
+    .container table, .container table tbody, .container table tr, .container table td,
+    .modal-content table, .modal-content table tbody, .modal-content table tr, .modal-content table td {
+        display: block;
+    }
+    .container table tr, .modal-content table tr {
+        margin-bottom: 15px;
+        border-radius: var(--border-radius-element);
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-element-light) !important;
+    }
+    .container table td, .modal-content table td {
+        position: relative;
+        padding-left: 50% !important;
+        text-align: right;
+        border-bottom: 1px dotted rgba(255,255,255,0.15);
+    }
+    .container table tr td:last-child, .modal-content table tr td:last-child {
+        border-bottom: 0;
+    }
+    .container table td::before, .modal-content table td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 15px;
+        width: calc(50% - 25px);
+        padding-right: 10px;
+        white-space: nowrap;
+        text-align: left;
+        font-weight: bold;
+        color: var(--text-muted);
+    }
+    
+    td[data-label="Aksi"] {
+        display: flex;
+        flex-direction: column; /* Tombol aksi tersusun vertikal */
+        align-items: flex-end;
+        gap: 8px;
+    }
+    td[data-label="Aksi"] form,
+    td[data-label="Aksi"] .btn,
+    td[data-label="Aksi Bawahan"] .btn {
+        width: 100%; /* Tombol memenuhi lebar sel */
+    }
+
+    /* Kolom colspan */
+    td[colspan] {
+        text-align: center !important;
+        padding-left: 15px !important;
+    }
+    td[colspan]::before {
+        display: none;
+    }
+
+    /* Penyesuaian lain */
+    .modal-content {
+        width: 95%;
+        padding: 20px;
+    }
+    .cuti-summary {
+        flex-direction: column;
+        gap: 15px;
+    }
+}
+</style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="header">
+            <h1>Dashboard Direktur</h1>
+            <div class="header-actions">
+                <a href="/logout" class="btn btn-danger">Logout</a>
+                <a href="{{ url_for('dashboard_dosen') }}" class="btn btn-primary" style="margin-right: 10px;">Absensi Pribadi Saya</a>
+                <a href="{{ url_for('history') }}" class="btn btn-info" style="margin-right: 10px;">Riwayat Persetujuan</a>
+                
+            </div>
+        </div>
+
+        <div class="info-box">
+            <p><strong>Nama:</strong> {{ session['user_name'] }}</p>
+            <p><strong>Unit Kerja:</strong> {{ session['user_jurusan'] }}</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}<ul class="flash-messages">
+            {% for category, message in messages %}<li class="{{ category }}">{{ message }}</li>{% endfor %}
+          </ul>{% endif %}
+        {% endwith %}
+
+        {% if pengumuman %}
+        <div class="info-box" style="border-left-color: #ffc107; background: rgba(255, 193, 7, 0.15); margin-bottom: 20px;">
+            <p style="color: #ffc107; font-weight: bold;">Pengumuman:</p>
+            <p style="white-space: pre-wrap;">{{ pengumuman.isi }}</p>
+        </div>
+        {% endif %}
+
+        <h2>Daftar Pengajuan Klarifikasi</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Tgl Pengajuan</th>
+                    <th>Nama Pengaju</th>
+                    <th>Tgl Klarifikasi</th>
+                    <th>Jenis Surat</th>
+                    <th>File Bukti</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td data-label="Tgl Pengajuan">{{ record.tanggal_pengajuan.split(' ')[0] }}</td>
+                    <td data-label="Nama Pengaju">{{ record.nama_lengkap }}</td>
+                    
+                    <td data-label="Tgl Klarifikasi">
+                        {% for tgl in record.tanggal_klarifikasi_list %}
+                            {{ tgl.split(' ')[0] }}<br>
+                        {% endfor %}
+                    </td>
+
+                    <td data-label="Jenis Surat">{{ record.jenis_surat }}</td>
+
+                    <td data-label="File Bukti" class="action-icons">
+    {% if record.kategori_surat == 'Non Fleksibel' and record.file_surat_path %}
+        <a href="{{ url_for('serve_file', sub_path=record.file_surat_path) }}" target="_blank" class="btn-icon" title="Lihat Surat PDF">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        </a>
+    {% elif record.kategori_surat == 'Fleksibel' and record.file_bukti %}
+        <a href="{{ url_for('serve_file', sub_path=record.file_bukti) }}" target="_blank" class="btn-icon" title="Lihat Bukti">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        </a>
+    {% else %} 
+        - 
+    {% endif %}
+</td>
+                    <td data-label="Aksi">
+                        <form style="display:inline;" action="{{ url_for('proses_klarifikasi') }}" method="post">
+                            <input type="hidden" name="submission_id" value="{{ record.submission_id }}">
+                              <button type="submit" name="action" value="setuju" class="btn btn-success">
+                {% if record.kategori_surat == 'Non Fleksibel' %}
+                    Tanda Tangan
+                {% else %}
+                    Setuju
+                {% endif %}
+            </button>
+                        </form>
+                        <form style="display:inline;" action="{{ url_for('proses_klarifikasi') }}" method="post" onsubmit="return handleTolak(this);">
+                            <input type="hidden" name="submission_id" value="{{ record.submission_id }}">
+                            <input type="hidden" name="alasan_penolakan" value="">
+                            <button type="submit" name="action" value="tolak" class="btn btn-danger">Tolak</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" style="text-align: center;">Tidak ada pengajuan klarifikasi.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h2>Daftar Pimpinan & Staf Langsung Anda</h2>
+        <table>
+            <thead>
+                <tr><th>NIP</th><th>Nama Lengkap</th><th>Aksi</th></tr>
+            </thead>
+            <tbody>
+                {% for bawahan in bawahan_list %}
+                <tr>
+                    <td data-label="NIP">{{ bawahan.nip }}</td>
+                    <td data-label="Nama Lengkap">{{ bawahan.nama_lengkap }}</td>
+                    <td data-label="Aksi Bawahan"><button class="btn btn-info" onclick="showAbsensi('{{ bawahan.nip }}')">Cek Absensi</button></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" style="text-align: center;">Tidak ada data pimpinan/staf yang melapor langsung.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="modal-backdrop" id="absensiModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Riwayat Absensi</h3>
+                <button class="close-btn" onclick="hideAbsensi()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+<script>
+    function handleTolak(form) {
+        const alasan = prompt("Silakan masukkan alasan penolakan:");
+        if (alasan) { form.alasan_penolakan.value = alasan; return true; }
+        return false;
+    }
+
+    const modal = document.getElementById('absensiModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+
+    async function showAbsensi(nip) {
+        modal.style.display = 'flex';
+        modalTitle.textContent = "Memuat data...";
+        modalBody.innerHTML = '<p style="text-align:center;">Mengambil data dari server...</p>';
+
+        try {
+            const response = await fetch(`/get_absensi_summary/${nip}`);
+            if (!response.ok) throw new Error('Network response was not ok.');
+            const data = await response.json();
+            
+            modalTitle.textContent = `Riwayat Absensi: ${data.nama_lengkap}`;
+            const leaveHistoryUrl = `/riwayat_cuti_bawahan/${nip}`;
+            
+            let contentHTML = `
+                <div class="cuti-summary">
+                    <div><p>Jatah Cuti Tahunan</p><p>${data.jatah_cuti} Hari</p></div>
+                    <div><p>Cuti Terpakai</p><p>${data.cuti_terpakai} Hari</p></div>
+                    <div><p>Sisa Cuti</p><p>${data.sisa_cuti} Hari</p></div>
+                </div>
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <a href="${leaveHistoryUrl}" target="_blank" style="color: #66b2ff; text-decoration: underline; font-weight: 500; font-size: 14px;">
+                        Lihat Riwayat Cuti (Input Admin) di Tab Baru
+                    </a>
+                </div>
+                <h4>Rekap Absensi Bulan Terakhir</h4>
+                <table style="width: 100%;">
+                    <thead><tr><th>Tanggal</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Status</th></tr></thead>
+                    <tbody>
+            `;
+
+            if (data.records && data.records.length > 0) {
+                data.records.forEach(rec => {
+                    contentHTML += `
+                        <tr>
+                            <td data-label="Tanggal">${rec.tanggal_formatted}</td>
+                            <td data-label="Jam Masuk">${rec.jam_masuk_formatted}</td>
+                            <td data-label="Jam Pulang">${rec.jam_pulang_formatted}</td>
+                            <td data-label="Status" class="${rec.status_color}">${rec.status_text}</td>
+                        </tr>`;
+                });
+            } else {
+                contentHTML += `<tr><td colspan="4" style="text-align:center;">Tidak ada data absensi untuk bulan ini.</td></tr>`;
+            }
+            contentHTML += `</tbody></table>`;
+            modalBody.innerHTML = contentHTML;
+
+        } catch (error) {
+            console.error('Error fetching data:', error);
+            modalTitle.textContent = 'Gagal Memuat Data';
+            modalBody.innerHTML = '<p style="text-align:center; color: #ff6b6b;">Terjadi kesalahan saat mengambil data.</p>';
+        }
+    }
+
+    function hideAbsensi() {
+        modal.style.display = 'none';
+    }
+
+    window.addEventListener('click', function(event) {
+        if (event.target == modal) {
+            hideAbsensi();
+        }
+    });
+</script>
+</body>
+</html>

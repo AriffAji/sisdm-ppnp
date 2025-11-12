@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Situs Sedang Dalam Perawatan</title>
+    <link rel="icon" type="image/png" href="logo-politani.png" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background-color: #fff;
+      }
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover; /* gambar akan menyesuaikan layar tanpa distorsi */
+        object-position: center;
+        display: block;
+      }
+
+      @media (max-width: 768px) {
+        img {
+          object-fit: contain; /* di HP, tampilkan seluruh gambar biar tidak kepotong */
+          background-color: #fff;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <img src="maintenance.jpg" alt="Situs sedang dalam perawatan" />
+  </body>
+</html>

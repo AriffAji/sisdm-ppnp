@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Wakil Direktur 1</title>
+<style>
+/* =================================================================== */
+/* ==            STYLES UNTUK DASHBOARD WAKIL DIREKTUR 1            == */
+/* =================================================================== */
+
+/* --- 1. Variabel & Reset Dasar --- */
+:root {
+    --bg-container: rgba(10, 25, 47, 0.85);
+    --bg-element-light: rgba(255, 255, 255, 0.05);
+    --border-color: rgba(255, 255, 255, 0.2);
+    --text-primary: #ffffff;
+    --text-secondary: #e0e0e0;
+    --text-muted: rgba(255, 255, 255, 0.6);
+    --primary-color: #0d6efd;
+    --border-radius-main: 16px;
+    --border-radius-element: 8px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- 2. Layout Utama --- */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1757145957/bg_vgrbsv.webp") fixed center top / cover;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px 10px;
+    color: var(--text-secondary);
+}
+
+.overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6);
+    z-index: -1;
+}
+
+.container {
+    position: relative;
+    max-width: 1000px;
+    width: 100%;
+    background: var(--bg-container);
+    backdrop-filter: blur(8px);
+    padding: 30px;
+    border-radius: var(--border-radius-main);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+/* --- 3. Header & Judul --- */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+.header h1 {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+h2 {
+    margin: 30px 0 15px 0;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 8px;
+    font-size: 22px;
+    color: var(--text-primary);
+}
+h2:first-of-type {
+    margin-top: 0;
+}
+
+/* --- 4. Tombol (Button) & Ikon --- */
+.btn {
+    display: inline-block;
+    padding: 10px 18px;
+    border: none;
+    border-radius: var(--border-radius-element);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-primary);
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.3s;
+}
+.btn:hover {
+    transform: translateY(-2px);
+}
+.btn-primary { background: linear-gradient(135deg, #0d6efd, #0a58ca); }
+.btn-primary:hover { box-shadow: 0 4px 15px rgba(13, 110, 253, 0.4); }
+.btn-success { background: linear-gradient(135deg, #198754, #146c43); }
+.btn-success:hover { box-shadow: 0 4px 15px rgba(25, 135, 84, 0.4); }
+.btn-danger { background: linear-gradient(135deg, #dc3545, #b02a37); }
+.btn-danger:hover { box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4); }
+.btn-info { background: linear-gradient(135deg, #0dcaf0, #0a99b8); }
+.btn-info:hover { box-shadow: 0 4px 15px rgba(13, 202, 240, 0.4); }
+
+td .btn {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+.action-icons {
+    text-align: center;
+}
+.btn-icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 36px;
+    height: 36px;
+    background: rgba(255,255,255,0.08);
+    color: #a0cfff;
+    border-radius: var(--border-radius-element);
+    text-decoration: none;
+    transition: background-color .2s, color .2s, transform .2s;
+}
+.btn-icon:hover {
+    background: rgba(102,178,255,.2);
+    color: var(--text-primary);
+    transform: scale(1.1);
+}
+
+/* --- 5. Elemen UI (Info Box, Filter) --- */
+.info-box {
+    background: var(--bg-element-light);
+    border-left: 5px solid var(--primary-color);
+    padding: 15px;
+    border-radius: var(--border-radius-element);
+    margin-bottom: 20px;
+}
+.filter-form {
+    background: var(--bg-element-light);
+    padding: 15px;
+    border-radius: var(--border-radius-element);
+    margin-bottom: 20px;
+    display: flex;
+    gap: 15px;
+    align-items: flex-end;
+    flex-wrap: wrap; /* Izinkan wrap di layar sempit */
+}
+.filter-form .form-group {
+    flex-grow: 1;
+}
+.filter-form label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+    font-weight: 500;
+}
+.filter-form input[type="text"] {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: rgba(0,0,0,0.2);
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+/* --- 6. Tabel --- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+th, td {
+    border: 1px solid var(--border-color);
+    padding: 12px 15px;
+    text-align: left;
+    vertical-align: middle;
+}
+th {
+    background: rgba(255,255,255,0.1);
+    font-weight: 600;
+}
+tr:nth-child(even) {
+    background: var(--bg-element-light);
+}
+td strong { /* Memberi highlight pada sisa cuti */
+    color: #a0cfff;
+    font-weight: 600;
+}
+
+/* Status warna asli Anda */
+    .status-red { background-color: rgba(220,53,69,0.2); color: #ff6b6b; }
+    .status-green { background-color: rgba(25,135,84,0.2); color: #00ffb3; }
+    .status-yellow { background-color: rgba(255,193,7,0.2); color: #ffdd57; }
+
+    /* Modal */
+    .modal-backdrop {
+        position: fixed; top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.7);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 100;
+        padding: 10px;
+    }
+    .modal-content {
+        background: rgba(10,25,47,0.95);
+        padding: 20px;
+        border-radius: 12px;
+        width: 80%;
+        max-width: 800px;
+        max-height: 90vh;
+        overflow-y: auto;
+        color: #fff;
+    }
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+    }
+    .modal-header h3 { font-size: 18px; margin: 0; }
+    .close-btn {
+        cursor: pointer; border: none; background: none;
+        font-size: 24px; color: #fff; line-height: 1;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+/* --- 7. CSS UNTUK TABS (BARU) --- */
+.tab-container { 
+    display: flex; 
+    border-bottom: 2px solid var(--border-color); 
+    margin-bottom: 20px; 
+}
+.tab-link { 
+    padding: 10px 20px; 
+    cursor: pointer; 
+    font-size: 16px; 
+    font-weight: 600; 
+    border: none; 
+    background: none; 
+    color: var(--text-muted); 
+    transition: all 0.3s ease;
+    border-bottom: 3px solid transparent; /* Garis bawah non-aktif */
+}
+.tab-link:hover { 
+    background-color: var(--bg-element-light); 
+}
+.tab-link.active { 
+    color: var(--text-primary); 
+    border-bottom: 3px solid var(--primary-color); 
+}
+.tab-content { 
+    display: none; /* Sembunyikan semua konten tab by default */
+}
+.tab-content.active { 
+    display: block; /* Tampilkan hanya yang aktif */
+    animation: fadeIn 0.5s ease;
+}
+    
+/* =================================================================== */
+/* ==                TAMPILAN RESPONSIF (MOBILE)                    == */
+/* =================================================================== */
+@media (max-width: 768px) {
+    body {
+        padding: 15px 5px;
+    }
+    .container {
+        padding: 20px 15px;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .header h1 {
+        text-align: center;
+        font-size: 22px;
+    }
+    .header-actions {
+        justify-content: center;
+        width: 100%;
+    }
+
+    h2 { font-size: 20px; }
+
+    .filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .filter-form .btn {
+        width: 100%;
+    }
+
+    /* Tabel menjadi tumpukan kartu */
+    table thead {
+        display: none;
+    }
+    table, table tbody, table tr, table td {
+        display: block;
+    }
+    table tr {
+        margin-bottom: 15px;
+        border-radius: var(--border-radius-element);
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-element-light) !important;
+    }
+    table td {
+        position: relative;
+        padding-left: 50% !important;
+        text-align: right;
+        border-bottom: 1px dotted rgba(255,255,255,0.15);
+    }
+    table tr td:last-child {
+        border-bottom: 0;
+    }
+    table td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 15px;
+        width: calc(50% - 25px);
+        padding-right: 10px;
+        white-space: nowrap;
+        text-align: left;
+        font-weight: bold;
+        color: var(--text-muted); /* Warna label lebih kontras */
+    }
+    td[data-label="Aksi"] {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    
+    /* Kolom colspan */
+    td[colspan] {
+        text-align: center !important;
+        padding-left: 15px !important;
+    }
+    td[colspan]::before {
+        display: none;
+    }
+}
+</style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="header">
+            <h1>Dashboard Wakil Direktur 1</h1>
+            <div class="header-actions">
+                <a href="/logout" class="btn btn-danger">Logout</a>
+                <a href="{{ url_for('dashboard_dosen') }}" class="btn btn-primary">Absensi Pribadi Saya</a>
+                <a href="{{ url_for('history') }}" class="btn btn-info">Riwayat Persetujuan</a>
+                
+            </div>
+        </div>
+
+        <div class="info-box">
+            <p><strong>Nama:</strong> {{ session['user_name'] }}</p>
+            <p><strong>Jurusan:</strong> {{ session['user_jurusan'] }}</p>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- ===          MODIFIKASI BESAR DIMULAI DI SINI         === -->
+        <!-- ======================================================= -->
+        
+        <h2>Daftar Pengajuan Klarifikasi</h2>
+
+        <!-- Navigasi Tab -->
+        <div class="tab-container">
+            <button class="tab-link active" onclick="openTab(event, 'nonfleksibel')">
+                Non Fleksibel 
+                <!-- Hitung jumlah item dari variabel baru -->
+                <span style="background: #dc3545; color: white; border-radius: 5px; padding: 2px 6px; font-size: 12px;">{{ nonfleksibel_records|length }}</span>
+            </button>
+            <button class="tab-link" onclick="openTab(event, 'fleksibel')">
+                Fleksibel 
+                <!-- Hitung jumlah item dari variabel baru -->
+                <span style="background: #0d6efd; color: white; border-radius: 5px; padding: 2px 6px; font-size: 12px;">{{ fleksibel_records|length }}</span>
+            </button>
+        </div>
+
+        <!-- Konten Tab Non Fleksibel -->
+        <div id="nonfleksibel" class="tab-content active">
+            
+            <!-- TOMBOL TANDA TANGAN SEMUA (BARU) -->
+            {% if nonfleksibel_records %}
+            <form action="{{ url_for('proses_klarifikasi_semua_wadir1') }}" method="POST" 
+                  onsubmit="return confirm('Anda yakin ingin menandatangani SEMUA {{ nonfleksibel_records|length }} pengajuan Non Fleksibel sekaligus?');" 
+                  style="margin-bottom: 20px;">
+                <button type="submit" class="btn btn-success" style="width: 100%; padding: 15px; font-size: 16px;">
+                    Tanda Tangan Semua ({{ nonfleksibel_records|length }} Pengajuan)
+                </button>
+            </form>
+            {% endif %}
+
+            <table>
+                <thead><tr><th>Tgl Pengajuan</th><th>Nama Dosen</th><th>Tgl Klarifikasi</th><th>Jenis Surat</th><th>File Bukti</th><th>Aksi</th></tr></thead>
+                <tbody>
+                    <!-- Loop dari list Non Fleksibel -->
+                    {% for record in nonfleksibel_records %}
+                    <tr>
+                        <td data-label="Tgl Pengajuan">{{ record.tanggal_pengajuan.split(' ')[0] }}</td>
+                        <td data-label="Nama Dosen">{{ record.nama_lengkap }}</td>
+                        <td data-label="Tgl Klarifikasi">{% for tgl in record.tanggal_klarifikasi_list %}{{ tgl.split(' ')[0] }}<br>{% endfor %}</td>
+                        <td data-label="Jenis Surat">{{ record.jenis_surat }}</td>
+                        <td data-label="File Bukti" class="action-icons">
+                            <!-- Link ini sudah benar (Non Fleksibel) -->
+                            <a href="{{ url_for('serve_file', sub_path=record.file_surat_path) }}" target="_blank" class="btn-icon" title="Lihat Surat PDF">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </a>
+                        </td>
+                        <td data-label="Aksi">
+                            <form style="display:inline;" action="{{ url_for('proses_klarifikasi') }}" method="post">
+                                <input type="hidden" name="submission_id" value="{{ record.submission_id }}">
+                                <button type="submit" name="action" value="setuju" class="btn btn-success">Tanda Tangan</button>
+                            </form>
+                            <form style="display:inline;" action="{{ url_for('proses_klarifikasi') }}" method="post" onsubmit="return handleTolak(this);">
+                                <input type="hidden" name="submission_id" value="{{ record.submission_id }}">
+                                <input type="hidden" name="alasan_penolakan" value="">
+                                <button type="submit" name="action" value="tolak" class="btn btn-danger">Tolak</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" style="text-align: center;">Tidak ada pengajuan Non Fleksibel.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Konten Tab Fleksibel -->
+        <div id="fleksibel" class="tab-content">
+            <table>
+                <thead><tr><th>Tgl Pengajuan</th><th>Nama Dosen</th><th>Tgl Klarifikasi</th><th>Jenis Surat</th><th>File Bukti</th><th>Aksi</th></tr></thead>
+                <tbody>
+                    <!-- Loop dari list Fleksibel -->
+                    {% for record in fleksibel_records %}
+                    <tr>
+                        <td data-label="Tgl Pengajuan">{{ record.tanggal_pengajuan.split(' ')[0] }}</td>
+                        <td data-label="Nama Dosen">{{ record.nama_lengkap }}</td>
+                        <td data-label="Tgl Klarifikasi">{% for tgl in record.tanggal_klarifikasi_list %}{{ tgl.split(' ')[0] }}<br>{% endfor %}</td>
+                        <td data-label="Jenis Surat">{{ record.jenis_surat }}</td>
+                        <td data-label="File Bukti" class="action-icons">
+                            {% if record.file_bukti %}
+                            <a href="{{ url_for('serve_file', sub_path=record.file_bukti) }}" target="_blank" class="btn-icon" title="Lihat Bukti">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </a>
+                            {% else %} - {% endif %}
+                        </td>
+                        <td data-label="Aksi">
+                            <form style="display:inline;" action="{{ url_for('proses_klarifikasi') }}" method="post">
+                                <input type="hidden" name="submission_id" value="{{ record.submission_id }}">
+                                <button type="submit" name="action" value="setuju" class="btn btn-success">Setuju</button>
+                            </form>
+                            <form style="display:inline;" action="{{ url_for('proses_klarifikasi') }}" method="post" onsubmit="return handleTolak(this);">
+                                <input type="hidden" name="submission_id" value="{{ record.submission_id }}">
+                                <input type="hidden" name="alasan_penolakan" value="">
+                                <button type="submit" name="action" value="tolak" class="btn btn-danger">Tolak</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" style="text-align: center;">Tidak ada pengajuan Fleksibel.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- ===          MODIFIKASI BESAR SELESAI DI SINI         === -->
+        <!-- ======================================================= -->
+
+
+        <h2>Data Rekap Staf Cascading Kinerja Wadir 1</h2>
+        <table>
+            <thead>
+                <tr><th>NIP</th><th>Nama Lengkap</th><th>Aksi</th></tr>
+            </thead>
+            <tbody>
+                {% for bawahan in bawahan_list %}
+                <tr>
+                    <td data-label="NIP">{{ bawahan.nip }}</td>
+                    <td data-label="Nama Lengkap">{{ bawahan.nama_lengkap }}</td>
+                    <td data-label="Aksi"><button class="btn btn-info" onclick="showAbsensi('{{ bawahan.nip }}')">Cek Absensi</button></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" style="text-align: center;">Tidak ada data Staf Cascading Kinerja Wadir 1.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h2>Monitoring Sisa Cuti Seluruh Staf</h2>
+        <form class="filter-form" method="POST" action="{{ url_for('dashboard_wadir1') }}">
+            <div class="form-group">
+                <label for="search_query">Cari Nama / NIP</label>
+                <input type="text" id="search_query" name="search_query" placeholder="Masukkan nama atau NIP..." value="{{ search_query }}">
+            </div>
+            <button type="submit" class="btn btn-primary">Cari</button>
+        </form>
+
+        <table>
+            <thead>
+                <tr><th>NIP</th><th>Nama Lengkap</th><th>Jatah Cuti</th><th>Cuti Terpakai</th><th>Sisa Cuti</th></tr>
+            </thead>
+            <tbody>
+                {% for staff in staff_cuti_list %}
+                <tr>
+                    <td data-label="NIP">{{ staff.nip }}</td>
+                    <td data-label="Nama Lengkap">{{ staff.nama_lengkap }}</td>
+                    <td data-label="Jatah Cuti">{{ staff.jatah_cuti }} hari</td>
+                    <td data-label="Cuti Terpakai">{{ staff.cuti_terpakai }} hari</td>
+                    <td data-label="Sisa Cuti"><strong>{{ staff.sisa_cuti }} hari</strong></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" style="text-align: center;">
+                    {% if search_query %}
+                        Tidak ada staf yang cocok dengan pencarian '{{ search_query }}'.
+                    {% else %}
+                        Tidak ada data staf untuk ditampilkan.
+                    {% endif %}
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="modal-backdrop" id="absensiModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Riwayat Absensi</h3>
+                <button class="close-btn" onclick="hideAbsensi()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Konten modal akan dimuat oleh JavaScript -->
+            </div>
+        </div>
+    </div>
+
+<script>
+    // --- Fungsi untuk Tombol Tolak (DARI KODE ASLI ANDA) ---
+    function handleTolak(form) {
+        const alasan = prompt("Silakan masukkan alasan penolakan:");
+        if (alasan) { form.alasan_penolakan.value = alasan; return true; }
+        return false;
+    }
+
+    // --- FUNGSI BARU UNTUK TAB ---
+    function openTab(evt, tabName) {
+        var i, tabcontent, tablinks;
+        // Sembunyikan semua elemen .tab-content
+        tabcontent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].style.display = "none";
+        }
+        // Hapus kelas "active" dari semua link tab
+        tablinks = document.getElementsByClassName("tab-link");
+        for (i = 0; i < tablinks.length; i++) {
+            tablinks[i].classList.remove("active");
+        }
+        // Tampilkan tab yang diklik dan tambahkan kelas "active"
+        document.getElementById(tabName).style.display = "block";
+        evt.currentTarget.classList.add("active");
+        sessionStorage.setItem('activeTab', tabName);
+    }
+    // --- AKHIR FUNGSI TAB ---
+
+    // --- Variabel Global ---
+    const modal = document.getElementById('absensiModal');
+    // Ambil elemen modal dari body, bukan dari dalam tabel
+    const modalTitle = document.querySelector('#absensiModal #modalTitle'); 
+    const modalBody = document.querySelector('#absensiModal #modalBody');
+    let currentNipInModal = null; // Menyimpan NIP yang sedang dilihat di modal
+
+    // --- Fungsi 'showAbsensi' (SEKARANG HANYA MEMBUKA MODAL) ---
+    async function showAbsensi(nip) {
+        currentNipInModal = nip; // Simpan NIP
+        modal.style.display = 'flex';
+        modalTitle.textContent = "Memuat data...";
+        modalBody.innerHTML = '<p style="text-align:center;">Mengambil data dari server...</p>';
+
+        // Panggil fungsi baru untuk memuat data. 
+        // Kirim 'null' untuk bulan agar server memberi kita data default (terbaru)
+        loadModalData(nip, null);
+    }
+
+    // --- Fungsi 'hideAbsensi' (DITAMBAH 1 BARIS) ---
+    function hideAbsensi() {
+        modal.style.display = 'none';
+        currentNipInModal = null; // Bersihkan NIP saat modal ditutup
+    }
+
+    // --- FUNGSI BARU UNTUK MEMUAT & ME-REFRESH DATA MODAL ---
+    async function loadModalData(nip, bulan) {
+        let url = `/get_absensi_summary/${nip}`;
+        if (bulan) {
+            url += `?bulan=${bulan}`; // Tambahkan parameter bulan jika diminta
+        }
+
+        // Tampilkan status loading jika ini adalah refresh (bukan panggilan pertama)
+        if (bulan !== null) {
+             modalBody.innerHTML = '<p style="text-align:center;">Mengambil data bulan...</p>';
+        }
+
+        try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error('Network response was not ok.');
+            const data = await response.json();
+            
+            // Set judul (hanya jika panggilan pertama)
+            if (bulan === null) {
+                modalTitle.textContent = `Riwayat Absensi: ${data.nama_lengkap}`;
+            }
+            
+            const leaveHistoryUrl = `/riwayat_cuti_bawahan/${nip}`;
+            
+            // --- Mulai membangun HTML ---
+            // (Menggunakan class "cuti-summary" dari CSS Anda)
+            let contentHTML = `
+                <div class="cuti-summary">
+                    <div><p>Jatah Cuti Tahunan</p><p>${data.jatah_cuti} Hari</p></div>
+                    <div><p>Cuti Terpakai</p><p>${data.cuti_terpakai} Hari</p></div>
+                    <div><p>Sisa Cuti</p><p>${data.sisa_cuti} Hari</p></div>
+                </div>
+
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <a href="${leaveHistoryUrl}" target="_blank" style="color: #66b2ff; text-decoration: underline; font-weight: 500; font-size: 14px;">
+                        Lihat Riwayat Cuti (Input Admin) di Tab Baru
+                    </a>
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <label for="modalBulanSelect" style="font-weight: 600; display: block; margin-bottom: 5px;">Tampilkan Riwayat Bulan:</label>
+                    <select id="modalBulanSelect" onchange="loadModalData(currentNipInModal, this.value)" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); background: rgba(0,0,0,0.2); color: var(--text-primary); color-scheme: dark; font-size: 16px;">
+            `;
+
+            // Loop untuk mengisi <option> dari data JSON
+            if (data.available_months && data.available_months.length > 0) {
+                data.available_months.forEach(month => {
+                    const isSelected = (month.value === data.selected_month) ? 'selected' : '';
+                    contentHTML += `<option value="${month.value}" ${isSelected}>${month.name}</option>`;
+                });
+            } else {
+                contentHTML += `<option value="">Tidak ada data absensi</option>`;
+            }
+
+            contentHTML += `
+                        </select>
+                </div>
+                `;
+
+            // Cari nama bulan yang sedang dipilih untuk judul tabel
+            let selectedMonthName = data.selected_month;
+            if (data.available_months && data.available_months.length > 0) {
+                 selectedMonthName = data.available_months.find(m => m.value === data.selected_month)?.name || data.selected_month;
+            }
+
+            // Bagian Tabel Absensi
+            contentHTML += `
+                <h4>Rekap Absensi Bulan: ${selectedMonthName}</h4>
+                <table style="width: 100%;">
+                    <thead><tr><th>Tanggal</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Status</th></tr></thead>
+                    <tbody>
+            `;
+
+            if (data.records && data.records.length > 0) {
+                data.records.forEach(rec => {
+                    // Menerapkan class warna ke <td> status
+                    contentHTML += `
+                        <tr>
+                            <td data-label="Tanggal">${rec.tanggal_formatted}</td>
+                            <td data-label="Jam Masuk">${rec.jam_masuk_formatted}</td>
+                            <td data-label="Jam Pulang">${rec.jam_pulang_formatted}</td>
+                            <td data-label="Status" class="${rec.status_color}">${rec.status_text}</td>
+                        </tr>`;
+                });
+            } else {
+                contentHTML += `<tr><td colspan="4" style="text-align:center;">Tidak ada data absensi untuk bulan ini.</td></tr>`;
+            }
+            
+            contentHTML += `</tbody></table>`;
+            
+            // Tampilkan semua HTML yang sudah dirakit ke modal
+            modalBody.innerHTML = contentHTML;
+
+        } catch (error) {
+            console.error('Error fetching data:', error);
+            modalTitle.textContent = 'Gagal Memuat Data';
+            modalBody.innerHTML = '<p style="text-align:center; color: #ff6b6b;">Terjadi kesalahan saat mengambil data.</p>';
+        }
+    }
+
+    // --- Event Listener untuk klik di luar modal (DARI KODE ASLI ANDA) ---
+    window.addEventListener('click', function(event) {
+        if (event.target == modal) {
+            hideAbsensi();
+        }
+    });
+
+    // --- FUNGSI TAB SELESAI ---
+
+    // --- TAMBAHKAN BLOK BARU INI ---
+    // Kode ini berjalan otomatis saat halaman selesai dimuat
+    document.addEventListener('DOMContentLoaded', function() {
+        // 1. Cek apakah ada tab yang tersimpan di sessionStorage
+        const savedTab = sessionStorage.getItem('activeTab');
+        
+        // 2. Jika ada tab yang tersimpan (dan itu bukan default)
+        if (savedTab && savedTab !== 'nonfleksibel') {
+            
+            // 3. Cari tombol tab yang sesuai
+            const tabButtonToClick = document.querySelector(`.tab-link[onclick*="'${savedTab}'"]`);
+            
+            // 4. Jika tombolnya ada, simulasikan klik padanya
+            if (tabButtonToClick) {
+                tabButtonToClick.click();
+            }
+        }
+    });
+
+</script>
+</body>
+</html>

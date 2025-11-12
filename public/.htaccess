@@ -1,0 +1,34 @@
+# RewriteEngine On
+# RewriteBase /
+
+# # Aturan untuk menampilkan halaman maintenance
+# # Cek apakah file 'maintenance.flag' ada di folder public
+# RewriteCond %{DOCUMENT_ROOT}/maintenance.flag -f
+
+# # Cek agar tidak me-redirect halaman mt.html itu sendiri (menghindari loop)
+# RewriteCond %{REQUEST_URI} !/mt\.html$
+
+# # Alihkan SEMUA permintaan ke mt.html TANPA GARIS MIRING DI DEPAN
+# RewriteRule ^.*$ mt.html [L,R=503]
+
+
+
+___
+
+# Matikan directory listing
+Options -Indexes
+
+# Aktifkan rewrite
+RewriteEngine On
+
+# Biarkan akses ke file maintenance.html dan asset (css/js/gambar)
+RewriteCond %{REQUEST_URI} !^/maintenance.html$ [NC]
+RewriteCond %{REQUEST_URI} !\.(css|js|png|jpg|jpeg|gif|svg|webp)$ [NC]
+
+# Redirect semua request lainnya ke maintenance.html dengan status 503
+RewriteRule ^.*$ /maintenance.html [R=503,L]
+
+# Header untuk crawlers, beri tahu retry-after (detik)
+<IfModule mod_headers.c>
+  Header always set Retry-After "3600"
+</IfModule>

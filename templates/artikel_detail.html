@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ artikel.judul }}</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh;
+        background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1755843240/backgroundwebp_vc0pzl.webp") no-repeat center center/cover;
+        /* Warna teks default di luar kotak kita biarkan putih */
+        color: #fff; 
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 30px 10px;
+    }
+    .overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.6); z-index: 0;
+    }
+
+    /* === PERUBAHAN UTAMA DIMULAI DARI SINI === */
+
+    .artikel-container {
+        position: relative; z-index: 1;
+        background: #ffffff; /* DIUBAH: Latar belakang menjadi putih */
+        color: #333333; /* DIUBAH: Warna teks utama menjadi abu-abu gelap */
+        padding: 40px;
+        border-radius: 16px;
+        max-width: 800px;
+        width: 100%;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.15); /* Bayangan disesuaikan untuk latar terang */
+    }
+    .artikel-header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        color: #111111; /* DIUBAH: Warna judul menjadi hitam pekat */
+    }
+    .artikel-meta {
+        font-size: 0.9em;
+        color: #6c757d; /* DIUBAH: Warna meta (Oleh, Tanggal) menjadi abu-abu */
+        margin-bottom: 30px;
+        border-bottom: 1px solid #dee2e6; /* DIUBAH: Warna garis menjadi abu-abu terang */
+        padding-bottom: 20px;
+    }
+    .artikel-konten {
+        font-size: 1.1em;
+        line-height: 1.7;
+    }
+    .back-link {
+        display: inline-block;
+        margin-top: 40px;
+        color: #007bff; /* DIUBAH: Warna link menjadi biru standar */
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    /* Gaya untuk elemen di dalam konten artikel */
+    .artikel-konten p {
+        margin-bottom: 1.2em;
+    }
+    .artikel-konten h1,
+    .artikel-konten h2,
+    .artikel-konten h3,
+    .artikel-konten h4 {
+        color: #212529; /* DIUBAH: Warna sub-judul menjadi hitam */
+        margin-top: 1.8em;
+        margin-bottom: 0.8em;
+    }
+    .artikel-konten ul,
+    .artikel-konten ol {
+        padding-left: 30px;
+        margin-bottom: 1.2em;
+    }
+    .artikel-konten li {
+        margin-bottom: 0.5em;
+        line-height: 1.6;
+    }
+    .artikel-konten hr {
+        border: 0;
+        border-top: 1px solid #dee2e6; /* DIUBAH: Warna garis pemisah */
+        margin: 2em 0;
+    }
+    
+    /* --- STYLE BARU UNTUK BAGIAN KOMENTAR --- */
+.komentar-section {
+    margin-top: 50px;
+    padding-top: 30px;
+    border-top: 1px solid #dee2e6;
+}
+.komentar-item {
+    margin-bottom: 25px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #eee;
+}
+.komentar-item:last-child {
+    border-bottom: none;
+}
+.komentar-meta {
+    font-weight: bold;
+    color: #212529;
+}
+.komentar-meta span {
+    font-weight: normal;
+    font-size: 0.85em;
+    color: #6c757d;
+    margin-left: 10px;
+}
+.komentar-isi {
+    margin-top: 8px;
+    line-height: 1.6;
+}
+.komentar-form textarea, .komentar-form input {
+    width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ccc;
+    margin-bottom: 10px; font-family: inherit; font-size: 1em;
+}
+.btn-submit-comment {
+    padding: 10px 20px; background-color: #007bff; color: white;
+    border: none; border-radius: 5px; cursor: pointer;
+}
+.flash-error { color: #721c24; background-color: #f8d7da; border: 1px solid #f5c6cb; padding: 10px; border-radius: 5px; margin-bottom: 15px; }
+.flash-success { color: #155724; background-color: #d4edda; border: 1px solid #c3e6cb; padding: 10px; border-radius: 5px; margin-bottom: 15px; }
+    /* Responsive (tidak banyak berubah, hanya menyesuaikan warna jika perlu) */
+    @media (max-width: 768px) {
+        body {
+            padding: 20px 10px;
+        }
+        .artikel-container {
+            padding: 25px;
+        }
+        .artikel-header h1 {
+            font-size: 1.8em;
+            line-height: 1.2;
+        }
+        .artikel-konten {
+            font-size: 1em;
+        }
+    }
+</style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="artikel-container">
+        <div class="artikel-header">
+            </div>
+        <div class="artikel-konten">
+            {{ artikel.konten | safe }}
+        </div>
+        
+        <a href="{{ url_for('login') }}" class="back-link">&larr; Kembali ke Halaman Login</a>
+
+        <div class="komentar-section">
+            <h3>{{ komentar_list | length }} Komentar</h3>
+
+            {% for komentar in komentar_list %}
+            <div class="komentar-item">
+                <p class="komentar-meta">
+                    {{ komentar.nama_pengomentar }}
+                    <span>pada {{ komentar.tanggal_komentar.split(' ')[0] }}</span>
+                </p>
+                <p class="komentar-isi">{{ komentar.isi_komentar }}</p>
+            </div>
+            {% else %}
+            <p>Belum ada komentar. Jadilah yang pertama berkomentar!</p>
+            {% endfor %}
+
+            <hr style="margin: 30px 0;">
+
+            <h4>Tinggalkan Komentar</h4>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form method="post" class="komentar-form">
+                <input type="hidden" name="artikel_id" value="{{ artikel.id }}">
+                <label for="nip">NIP Anda (Wajib & Terverifikasi)</label>
+                <input type="text" id="nip" name="nip" placeholder="Masukkan NIP Anda..." required>
+                <label for="isi_komentar">Komentar Anda</label>
+                <textarea id="isi_komentar" name="isi_komentar" rows="5" placeholder="Tulis komentar Anda di sini..." required></textarea>
+                <button type="submit" class="btn-submit-comment">Kirim Komentar</button>
+            </form>
+        </div>
+        </div>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Artikel</title>
+    <style>
+        /* Reset dasar */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1757145957/bg_vgrbsv.webp") repeat-y center top / cover;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 30px 10px;
+            color: #fff;
+        }
+
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 0;
+        }
+
+        .container {
+            position: relative; z-index: 1;
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(10, 25, 47, 0.85);
+            backdrop-filter: blur(6px);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 15px; margin-bottom: 20px;
+        }
+
+        .header h1 { font-size: 26px; font-weight: bold; color: #fff; }
+
+        .actions { margin-bottom: 30px; }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 15px; border: none; border-radius: 8px;
+            color: white; cursor: pointer; text-decoration: none;
+            margin-right: 10px; font-weight: 600;
+            transition: transform 0.2s, background 0.3s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+
+        .btn-primary { background: linear-gradient(135deg, #007bff, #0056b3); }
+        .btn-secondary { background: linear-gradient(135deg, #6c757d, #495057); }
+        .btn-danger { background: linear-gradient(135deg, #dc3545, #a71d2a); }
+
+        table {
+            width: 100%; border-collapse: collapse; margin-bottom: 30px;
+            color: #fff;
+        }
+        th, td { border: 1px solid rgba(255,255,255,0.2); padding: 12px; text-align: left; }
+        th { background: rgba(255,255,255,0.1); font-weight: 600; }
+        tr:nth-child(even) { background: rgba(255,255,255,0.05); }
+        td .btn { padding: 8px 12px; font-size: 14px; margin-right: 5px; }
+
+        .alert-success {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background-color: rgba(25, 135, 84, 0.3);
+            color: #00ffb3;
+            border: 1px solid rgba(25, 135, 84, 0.5);
+        }
+
+        /* ============================================= */
+        /* [RESPONSIVE UNTUK MOBILE] */
+        /* ============================================= */
+        @media (max-width: 768px) {
+            body { padding: 15px 5px; }
+            .container { padding: 20px; }
+            .header { flex-direction: column; align-items: flex-start; gap: 15px; }
+
+            /* --- Tabel Responsif (Card Stack Method) --- */
+            table { border: 0; }
+            table thead {
+                border: none; clip: rect(0 0 0 0); height: 1px;
+                margin: -1px; overflow: hidden; padding: 0;
+                position: absolute; width: 1px;
+            }
+            table tr {
+                display: block; margin-bottom: 15px;
+                border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
+                background: rgba(255,255,255,0.03);
+            }
+            table td {
+                display: block; text-align: right; position: relative;
+                padding-left: 50%; border-bottom: 1px dotted rgba(255,255,255,0.1);
+            }
+            table td:last-child { border-bottom: 0; }
+            table td::before {
+                content: attr(data-label);
+                position: absolute; left: 10px;
+                width: calc(50% - 20px); padding-right: 10px;
+                white-space: nowrap; text-align: left;
+                font-weight: bold; color: #c0c0c0;
+            }
+            table td[data-label="Aksi"] {
+                padding-top: 15px; padding-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="header">
+            <h1>Kelola Artikel</h1>
+            <a href="{{ url_for('dashboard_admin') }}" class="btn btn-secondary">Kembali</a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert-{{category}}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="actions">
+            <a href="{{ url_for('admin_artikel_tambah') }}" class="btn btn-primary">Tambah Artikel Baru</a>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Judul</th>
+                    <th>Status</th>
+                    <th>Terakhir Diperbarui</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for artikel in artikel_list %}
+                <tr>
+                    <td data-label="Judul">{{ artikel.judul }}</td>
+                    <td data-label="Status">{{ artikel.status }}</td>
+                    <td data-label="Terakhir Diperbarui">{{ artikel.tanggal_update.split(' ')[0] if artikel.tanggal_update else '-' }}</td>
+                    <td data-label="Aksi">
+                        <a href="{{ url_for('admin_artikel_edit', artikel_id=artikel.id) }}" class="btn btn-secondary">Edit</a>
+                        <form action="{{ url_for('admin_artikel_hapus', artikel_id=artikel.id) }}" method="post" style="display:inline;" onsubmit="return confirm('Anda yakin ingin menghapus artikel ini?');">
+                            <button type="submit" class="btn btn-danger">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" style="text-align: center;">Belum ada artikel.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

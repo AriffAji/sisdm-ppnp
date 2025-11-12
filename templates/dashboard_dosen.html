@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Dosen</title>
+    <style>
+/* =================================================================== */
+/* ==                  STYLES UNTUK DASHBOARD DOSEN                 == */
+/* =================================================================== */
+
+/* --- 1. Reset & Layout Dasar --- */
+:root {
+    /* Palet Warna Terpusat */
+    --primary-color: #007bff;
+    --primary-hover: #0056b3;
+    --success-color: #28a745;
+    --success-hover: #218838;
+    --danger-color: #dc3545;
+    --danger-hover: #a71d2a;
+    --warning-color: #ffc107;
+    --text-primary: #ffffff;
+    --text-secondary: #e0e0e0;
+    --border-color: rgba(255, 255, 255, 0.2);
+    --bg-container: rgba(10, 25, 47, 0.85);
+    --bg-element-light: rgba(255, 255, 255, 0.05);
+    --bg-element-dark: rgba(0, 0, 0, 0.2);
+}
+
+* { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+}
+
+body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    min-height: 100vh; 
+    background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1757145957/bg_vgrbsv.webp") repeat-y center top / cover; 
+    display: flex; 
+    justify-content: center; 
+    align-items: flex-start; 
+    padding: 30px 10px; 
+    color: var(--text-secondary); 
+}
+
+.overlay { 
+    position: fixed; 
+    top: 0; left: 0; 
+    width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.6); 
+    z-index: -1; 
+}
+
+.container { 
+    max-width: 1000px; 
+    width: 100%; 
+    background: var(--bg-container); 
+    backdrop-filter: blur(8px); 
+    padding: 30px; 
+    border-radius: 16px; 
+    border: 1px solid var(--border-color); 
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3); 
+    animation: fadeIn 0.8s ease-in-out; 
+}
+
+@keyframes fadeIn { 
+    from { opacity: 0; transform: translateY(-20px); } 
+    to { opacity: 1; transform: translateY(0); } 
+}
+
+/* --- 2. Header & Judul Konten --- */
+.header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    border-bottom: 1px solid var(--border-color); 
+    padding-bottom: 15px; 
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.header h1 { 
+    font-size: 26px; 
+    font-weight: 600; 
+    color: var(--text-primary); 
+}
+
+.container h2 {
+    font-size: 22px;
+    color: var(--text-primary);
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 10px;
+}
+
+/* --- 3. Sistem Tombol Terpadu --- */
+.btn {
+    display: inline-block;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-primary);
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.3s;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn:disabled { 
+    background: #555; 
+    cursor: not-allowed; 
+    transform: none; 
+    box-shadow: none; 
+}
+
+/* Warna Tombol */
+.btn-primary { background: linear-gradient(135deg, var(--primary-color), var(--primary-hover)); }
+.btn-primary:hover { box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4); }
+.btn-success { background: linear-gradient(135deg, var(--success-color), var(--success-hover)); }
+.btn-success:hover { box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4); }
+.btn-danger { background: linear-gradient(135deg, var(--danger-color), var(--danger-hover)); }
+.btn-danger:hover { box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4); }
+
+/* --- 4. Kotak Informasi & Notifikasi --- */
+.info-box { 
+    background: var(--bg-element-light); 
+    border-left: 5px solid var(--primary-color); 
+    padding: 15px; 
+    border-radius: 8px; 
+    margin-bottom: 20px; 
+}
+
+.info-box p { margin: 6px 0; }
+.info-box hr { border-color: rgba(255,255,255,0.1); margin: 15px 0; }
+.info-cuti { display: flex; justify-content: space-around; text-align: center; margin-top: 15px; }
+.info-cuti div p:first-child { font-size: 12px; color: #ccc; }
+.info-cuti div p:last-child { font-size: 20px; font-weight: bold; }
+.sisa-cuti-value { color: var(--success-color); }
+.sisa-cuti-value a { font-size: 10px; text-decoration: none; color: var(--primary-color); display: block; }
+
+.announcement-box, .summary-box, .flash-messages li { padding: 15px 20px; margin-bottom: 20px; border-radius: 8px; border-left: 5px solid; }
+.announcement-box { background-color: rgba(255, 193, 7, 0.15); border-color: var(--warning-color); color: var(--text-primary); }
+.announcement-box h3 { margin-top: 0; color: var(--warning-color); }
+.announcement-box p { white-space: pre-wrap; }
+.summary-box { text-align: center; font-weight: 500; }
+.summary-box.status-green { background-color: rgba(25, 135, 84, 0.15); border-color: var(--success-color); color: #d1e7dd; }
+.summary-box.status-red { background-color: rgba(220, 53, 69, 0.15); border-color: var(--danger-color); color: #f8d7da; }
+.summary-box.status-grey { background-color: rgba(108, 117, 125, 0.15); border-color: #6c757d; color: #e2e3e5; }
+.flash-messages { list-style: none; padding: 0; margin-bottom: 20px; }
+.flash-messages .success { background-color: rgba(25,135,84,0.3); border-color: var(--success-color); color: #00ffb3; }
+.flash-messages .error { background-color: rgba(220,53,69,0.3); border-color: var(--danger-color); color: #ff6b6b; }
+
+/* --- 5. Filter & Tabel --- */
+.filter-container { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    margin-bottom: 20px; 
+    flex-wrap: wrap; 
+    gap: 15px;
+}
+
+.month-filter { 
+    display: flex; 
+    align-items: center; 
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.month-filter select {
+    padding: 8px 12px; 
+    border-radius: 6px; 
+    border: 1px solid var(--border-color); 
+    background: var(--bg-element-dark); 
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.report-button-container {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+th, td { border: 1px solid var(--border-color); padding: 12px; text-align: left; vertical-align: middle; }
+th { background: rgba(255,255,255,0.1); font-weight: 600; }
+tr:nth-child(even) { background: var(--bg-element-light); }
+td input[type="checkbox"] { transform: scale(1.3); cursor: pointer; accent-color: var(--primary-color); }
+.status-red { background-color: rgba(220,53,69,0.2); color: #ff6b6b; } 
+.status-green { background-color: rgba(25,135,84,0.2); color: #00ffb3; } 
+.status-yellow { background-color: rgba(255,193,7,0.2); color: #ffdd57; }
+
+/* --- 6. Formulir Klarifikasi --- */
+.form-klarifikasi { 
+    background: var(--bg-element-light); 
+    padding: 20px; 
+    border-radius: 10px; 
+    border: 1px solid var(--border-color); 
+    margin-top: 20px; 
+    display: none; /* Default state, diubah oleh JS */
+}
+
+.form-klarifikasi h3 {
+    margin-bottom: 15px;
+}
+
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; margin-bottom: 6px; font-weight: bold; }
+.form-group select, .form-group input, .form-group textarea { 
+    width: 100%; 
+    padding: 10px; 
+    border-radius: 6px; 
+    border: 1px solid var(--border-color); 
+    background: var(--bg-element-dark); 
+    color: var(--text-primary); 
+    outline: none; 
+    transition: border-color 0.3s, box-shadow 0.3s; 
+}
+.form-group select:focus, .form-group input:focus, .form-group textarea:focus { 
+    border-color: var(--primary-color); 
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25); 
+}
+.form-group select option { color: #000; background: #fff; }
+
+/* Tombol Kirim Klarifikasi */
+.form-klarifikasi button[type="submit"] {
+    width: 100%;
+    padding: 12px 18px;
+    font-size: 16px;
+    /* Mengadopsi style dari .btn dan .btn-primary */
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.3s;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+}
+
+.form-klarifikasi button[type="submit"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4);
+}
+
+.form-klarifikasi button[type="submit"]:disabled {
+    background: #555; 
+    cursor: not-allowed; 
+    transform: none; 
+    box-shadow: none; 
+}
+
+.file-error-message { color: #ff6b6b; font-size: 12px; margin-top: 5px; }
+
+/* --- 7. Ikon Bukti --- */
+.bukti-icons { text-align: center; white-space: nowrap; }
+.bukti-icons a { 
+    display: inline-flex; 
+    align-items: center; 
+    justify-content: center; 
+    width: 32px; 
+    height: 32px; 
+    margin: 0 4px; 
+    text-decoration: none; 
+    background-color: var(--bg-element-light); 
+    border-radius: 50%; 
+    border: 1px solid var(--border-color); 
+    transition: all 0.3s ease; 
+    color: #8799b0; 
+}
+.bukti-icons a:hover { 
+    background-color: rgba(0, 123, 255, 0.2); 
+    color: var(--text-primary); 
+    transform: translateY(-2px); 
+    box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3); 
+}
+.icon { width: 18px; height: 18px; stroke-width: 2; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* =================================================================== */
+/* ==                 TAMPILAN RESPONSIVE (MOBILE)                  == */
+/* =================================================================== */
+@media (max-width: 768px) {
+    body { padding: 15px 5px; }
+    .container { padding: 20px 15px; }
+    .header { flex-direction: column; align-items: stretch; text-align: center; }
+    .info-cuti { flex-direction: column; align-items: center; gap: 15px; }
+    
+    /* Filter dan Tombol Laporan di mobile */
+    .filter-container { flex-direction: column; align-items: stretch; }
+    .month-filter { justify-content: space-between; width: 100%; }
+    .report-button-container { flex-direction: column; width: 100%; }
+    .report-button-container .btn { width: 100%; }
+    
+    /* Tabel menjadi tumpukan kartu */
+    table { border: 0; }
+    table thead { border: none; clip: rect(0 0 0 0); height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; width: 1px; }
+    table tr { 
+        display: block; 
+        margin-bottom: 15px; 
+        border-radius: 8px; 
+        border: 1px solid var(--border-color); 
+        background: rgba(255,255,255,0.03); 
+        padding: 5px;
+    }
+    table td { 
+        display: block; 
+        text-align: right; 
+        position: relative; 
+        padding-left: 50% !important; 
+        border-bottom: 1px dotted rgba(255,255,255,0.1); 
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+    table td:last-child { border-bottom: 0; }
+    table td::before { 
+        content: attr(data-label); 
+        position: absolute; 
+        left: 10px; 
+        width: calc(50% - 20px); 
+        padding-right: 10px; 
+        white-space: nowrap; 
+        text-align: left; 
+        font-weight: bold; 
+        color: #c0c0c0; 
+    }
+    
+    /* Penyesuaian khusus untuk kolom tertentu di mobile */
+    table td[data-label="Pilih"] { text-align: left; padding-left: 15px !important; }
+    table td[data-label="Pilih"]::before { display: none; }
+    table td[data-label="Bukti"] { text-align: right; }
+}
+</style>
+
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="header">
+            <h1>Selamat Datang, {{ session['user_name'] }}</h1>
+            <a href="/logout" class="btn btn-danger">Logout</a>
+        </div>
+
+        <div class="info-box">
+            <p><strong>NIP:</strong> {{ session['user_id'] }}</p>
+            <p><strong>Nama:</strong> {{ session['user_name'] }}</p>
+            <p><strong>Jurusan:</strong> {{ session['user_jurusan'] }}</p>
+            <hr style="border-color: rgba(255,255,255,0.1); margin: 15px 0;">
+            <div class="info-cuti">
+                <div><p>Jatah Cuti Tahunan</p><p>{{ jatah_cuti }} Hari</p></div>
+                <div><p>Cuti Terpakai</p><p>{{ cuti_terpakai }} Hari</p></div>
+                <div>
+                    <p>Sisa Cuti</p>
+                    <p class="sisa-cuti-value">
+                        {{ sisa_cuti }} Hari
+                        <a href="{{ url_for('riwayat_cuti') }}">(Lihat Riwayat)</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}<ul class="flash-messages">
+            {% for category, message in messages %}<li class="{{ category }}">{{ message }}</li>{% endfor %}
+          </ul>{% endif %}
+        {% endwith %}
+        
+        {% if pengumuman %}<div class="announcement-box">
+            <h3>{{ pengumuman.judul or 'Pengumuman' }}</h3><p>{{ pengumuman.isi }}</p>
+        </div>{% endif %}
+
+        {% if summary_message %}<div class="summary-box status-{{ summary_color }}">
+            <p>{{ summary_message }}</p>
+        </div>{% endif %}
+
+<form id="klarifikasiForm" action="/submit_klarifikasi" method="post" enctype="multipart/form-data">
+    <h2 style="margin-bottom: 15px;">Riwayat Absensi Anda</h2>
+    
+    <div class="filter-container" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+        <div class="month-filter" style="display: flex; align-items: center; gap: 10px;">
+            <label for="bulan-select" style="font-weight: bold;">Tampilkan Bulan:</label>
+            <select id="bulan-select" onchange="location = this.value;" style="padding: 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.2); color: #fff;">
+                {% for month in available_months %}
+                    <option value="{{ url_for('dashboard_dosen', bulan=month) }}" {% if month == selected_month %}selected{% endif %}>
+                        {{ month | format_bulan_tahun_indo }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="report-button-container">
+            <a href="{{ url_for('kalender_absensi', bulan=selected_month) }}" class="btn btn-primary" style="margin-right: 10px;">Lihat Kalender</a>
+            <a href="{{ url_for('download_laporan_dosen', bulan=selected_month) }}" class="btn btn-success">Download Laporan PDF</a>
+        </div>
+    </div>
+    <table>
+                <thead>
+                    <tr>
+                        <th>Pilih</th><th>Tanggal</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Status</th>
+                        <th>Bukti</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for absen in records %}
+                    <tr>
+                        <td data-label="Pilih">
+    <input type="checkbox" name="record_ids" value="{{ absen.id }}" 
+           {% if not absen.checkbox_enabled or is_month_locked %}disabled{% endif %} 
+           onchange="handleDynamicForm()">
+</td>
+                        <td data-label="Tanggal">{{ absen.tanggal_formatted }}</td>
+                        <td data-label="Jam Masuk">{{ absen.jam_masuk_formatted }}</td>
+                        <td data-label="Jam Pulang">{{ absen.jam_pulang_formatted }}</td>
+                        <td data-label="Status" class="status-{{ absen.status_color }}">
+                            {{ absen.status_text }}
+                        </td>
+                        <td data-label="Bukti" class="bukti-icons">
+                            {% if absen.file_path %}
+                                <a href="{{ url_for('serve_file', sub_path=absen.file_path) }}" target="_blank" title="Lihat Bukti">
+                                    <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                </a>
+                                <a href="{{ url_for('serve_file', sub_path=absen.file_path) }}" download title="Unduh Bukti">
+                                    <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                                </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" style="text-align: center;">Tidak ada data absensi untuk ditampilkan.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div id="formKlarifikasi" class="form-klarifikasi" style="display:none;">
+                <h3 style="margin-bottom: 15px;">Formulir Pengajuan Klarifikasi</h3>
+                
+                <div class="form-group">
+                    <label for="kategori_surat">Kategori Surat</label>
+                    <select id="kategori_surat" name="kategori_surat" required>
+                        <option value="">-- Pilih Kategori --</option>
+                        <option value="Fleksibel">Fleksibel</option>
+                        <option value="Non Fleksibel">Non Fleksibel</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="jenis_surat">Jenis Surat</label>
+                    <select id="jenis_surat" name="jenis_surat" required>
+                        <option value="">-- Pilih Jenis --</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" id="tugasLainnyaGroup" style="display:none;">
+                    <label for="detail_tugas_lainnya">Tuliskan Keterangan Tugas</label>
+                    <p>PENTING ! surat cuti bukan untuk pengajuan Fleksibel</p>
+                    <input type="text" id="detail_tugas_lainnya" name="detail_tugas_lainnya" placeholder="Contoh: Menjadi juri lomba...">
+                </div>
+                
+                <div class="form-group" id="keperluanPentingGroup" style="display:none;">
+                    <label for="detail_keperluan_penting">Tuliskan Detail Keperluan Penting</label>
+                    <input type="text" id="detail_keperluan_penting" name="detail_keperluan_penting" placeholder="Contoh: Menghadiri Undangan Perwakilan Pimpinan">
+                </div>
+                <div class="form-group" id="fileBuktiGroup">
+                    <label for="file_bukti">Upload Bukti (PDF/JPG, Max 200KB)</label>
+                    <input type="file" id="file_bukti" name="file_bukti" accept=".pdf,.jpg,.jpeg">
+                    <div id="fileError" class="file-error-message"></div>
+                </div>
+
+                <div id="kuota-warning" style="display:none; color: #842029; background-color: #f8d7da; border: 1px solid #f5c2c7; padding: 10px; border-radius: 5px; margin-bottom: 15px; text-align: center;"></div>
+
+                <button type="submit">Kirim Klarifikasi</button>
+            </div>
+        </form>
+    </div>
+    
+    
+<script>
+// --- KONFIGURASI & REFERENSI ELEMEN ---
+const allRecords = {{ records_json | tojson }};
+const formKlarifikasi = document.getElementById('formKlarifikasi');
+const kategoriSelect = document.getElementById('kategori_surat');
+const jenisSelect = document.getElementById('jenis_surat');
+const submitButton = document.querySelector('#formKlarifikasi button[type="submit"]');
+const tugasLainnyaGroup = document.getElementById('tugasLainnyaGroup');
+const tugasLainnyaInput = document.getElementById('detail_tugas_lainnya');
+// --- PERUBAHAN 1 ---
+const keperluanPentingGroup = document.getElementById('keperluanPentingGroup');
+const keperluanPentingInput = document.getElementById('detail_keperluan_penting');
+// --- AKHIR PERUBAHAN 1 ---
+const fileBuktiGroup = document.getElementById('fileBuktiGroup');
+const kuotaWarningDiv = document.getElementById('kuota-warning');
+const fileInput = document.getElementById('file_bukti');
+const fileErrorDiv = document.getElementById('fileError');
+const kuotaNonFleksibelTerpakai = {{ kuota_nonfleksibel_terpakai }};
+const MAKSIMAL_KUOTA_NONFLEX = 4;
+// --- PERUBAHAN 2 ---
+const jenisOptions = {
+    'Fleksibel': ['Perjalanan Dinas', 'Tugas Penelitian', 'Pengabdian Masyarakat', 'Tugas Belajar', 'Tugas Lainnya'], 
+    'Non Fleksibel': ['Lupa Absen Masuk', 'Lupa Absen Pulang', 'Keperluan Penting Masuk', 'Keperluan Penting Pulang']
+};
+// --- AKHIR PERUBAHAN 2 ---
+
+// --- EVENT LISTENERS ---
+kategoriSelect.addEventListener('change', () => {
+    updateJenisSuratOptions();
+    handleDynamicForm(); 
+});
+jenisSelect.addEventListener('change', handleDynamicForm);
+fileInput.addEventListener('change', validateFile);
+// Event listener untuk checkbox dipasang di dalam HTML (onchange="handleDynamicForm()")
+
+// --- FUNGSI-FUNGSI UTAMA ---
+function updateJenisSuratOptions() {
+    const selectedKategori = kategoriSelect.value;
+    jenisSelect.innerHTML = '<option value="">-- Pilih Jenis --</option>'; 
+    if (selectedKategori && jenisOptions[selectedKategori]) {
+        jenisOptions[selectedKategori].forEach(function(jenis) {
+            const option = new Option(jenis, jenis);
+            jenisSelect.add(option);
+        });
+    }
+}
+
+function handleDynamicForm() {
+    const checkedBoxes = document.querySelectorAll('input[name="record_ids"]:checked');
+    const kategori = kategoriSelect.value;
+    const jenis = jenisSelect.value;
+    
+    // 1. Tampilkan/Sembunyikan seluruh form
+    formKlarifikasi.style.display = checkedBoxes.length > 0 ? 'block' : 'none';
+    if (checkedBoxes.length === 0) return;
+
+    // 2. Logika untuk "Tugas Lainnya"
+    const isTugasLainnya = kategori === 'Fleksibel' && jenis === 'Tugas Lainnya';
+    tugasLainnyaGroup.style.display = isTugasLainnya ? 'block' : 'none';
+    tugasLainnyaInput.required = isTugasLainnya;
+
+    // --- PERUBAHAN 3 ---
+    // 2.B Logika untuk "Keperluan Penting"
+    const isKeperluanPenting = kategori === 'Non Fleksibel' && jenis.includes('Keperluan Penting');
+    keperluanPentingGroup.style.display = isKeperluanPenting ? 'block' : 'none';
+    keperluanPentingInput.required = isKeperluanPenting;
+    // --- AKHIR PERUBAHAN 3 ---
+
+    // 3. Logika "Upload Bukti"
+    const isFleksibel = kategori === 'Fleksibel';
+    fileBuktiGroup.style.display = isFleksibel ? 'block' : 'none';
+    fileInput.required = isFleksibel;
+
+    // 4. Atur ulang opsi 'Lupa Absen' & cek kuota
+    resetAndManageLupaAbsenOptions(checkedBoxes);
+    cekKuota();
+}
+
+function resetAndManageLupaAbsenOptions(checkedBoxes) {
+    const optionLupaMasuk = jenisSelect.querySelector("option[value='Lupa Absen Masuk']");
+    const optionLupaPulang = jenisSelect.querySelector("option[value='Lupa Absen Pulang']");
+    // --- PERUBAHAN 4 ---
+    const optionPentingMasuk = jenisSelect.querySelector("option[value='Keperluan Penting Masuk']");
+    const optionPentingPulang = jenisSelect.querySelector("option[value='Keperluan Penting Pulang']");
+    // --- AKHIR PERUBAHAN 4 ---
+
+    if (!optionLupaMasuk && !optionLupaPulang) return; 
+
+    // Reset dan tampilkan sisa kuota (GABUNGAN)
+    const sisaKuota = MAKSIMAL_KUOTA_NONFLEX - kuotaNonFleksibelTerpakai;
+    optionLupaMasuk.disabled = false;
+    optionLupaMasuk.innerText = `Lupa Absen Masuk (Sisa Kuota: ${sisaKuota})`;
+    optionLupaPulang.disabled = false;
+    optionLupaPulang.innerText = `Lupa Absen Pulang (Sisa Kuota: ${sisaKuota})`;
+    
+    // --- PERUBAHAN 5 ---
+    if(optionPentingMasuk) {
+        optionPentingMasuk.disabled = false;
+        optionPentingMasuk.innerText = `Keperluan Penting Masuk (Sisa Kuota: ${sisaKuota})`;
+    }
+    if(optionPentingPulang) {
+        optionPentingPulang.disabled = false;
+        optionPentingPulang.innerText = `Keperluan Penting Pulang (Sisa Kuota: ${sisaKuota})`;
+    }
+    // --- AKHIR PERUBAHAN 5 ---
+    
+    // Logika penonaktifan kondisional (Tetap dipertahankan)
+    if (checkedBoxes.length === 1 && kategoriSelect.value === 'Non Fleksibel') {
+        const recordId = parseInt(checkedBoxes[0].value, 10);
+        const recordData = allRecords.find(rec => rec.id === recordId);
+        if (recordData) {
+            const jamMasukAda = recordData.jam_masuk_formatted.trim() !== '-';
+            const jamPulangAda = recordData.jam_pulang_formatted.trim() !== '-';
+
+            if (jamMasukAda && !jamPulangAda) { 
+                optionLupaMasuk.disabled = true;
+                // --- PERUBAHAN 6 ---
+                if(optionPentingMasuk) optionPentingMasuk.disabled = true;
+                if (jenisSelect.value === 'Lupa Absen Masuk' || jenisSelect.value === 'Keperluan Penting Masuk') {
+                    jenisSelect.value = 'Lupa Absen Pulang'; // Default ke lupa pulang
+                }
+                // --- AKHIR PERUBAHAN 6 ---
+            } else if (!jamMasukAda && jamPulangAda) {
+                optionLupaPulang.disabled = true;
+                // --- PERUBAHAN 7 ---
+                if(optionPentingPulang) optionPentingPulang.disabled = true;
+                if (jenisSelect.value === 'Lupa Absen Pulang' || jenisSelect.value === 'Keperluan Penting Pulang') {
+                    jenisSelect.value = 'Lupa Absen Masuk'; // Default ke lupa masuk
+                }
+                // --- AKHIR PERUBAHAN 7 ---
+            }
+        }
+    } else if (checkedBoxes.length > 1 && kategoriSelect.value === 'Non Fleksibel') {
+        optionLupaMasuk.disabled = true;
+        optionLupaPulang.disabled = true;
+        // --- PERUBAHAN 8 ---
+        if(optionPentingMasuk) optionPentingMasuk.disabled = true;
+        if(optionPentingPulang) optionPentingPulang.disabled = true;
+        // --- AKHIR PERUBAHAN 8 ---
+    }
+}
+
+function cekKuota() {
+    const pilihan = jenisSelect.value;
+    let pesan = "";
+    let tombolDisabled = false;
+
+    // --- PERUBAHAN 9 ---
+    // Cek apakah pilihan saat ini adalah salah satu dari 'Non Fleksibel'
+    const isNonFleksibelPilihan = (
+        pilihan === 'Lupa Absen Masuk' || 
+        pilihan === 'Lupa Absen Pulang' ||
+        pilihan === 'Keperluan Penting Masuk' ||
+        pilihan === 'Keperluan Penting Pulang'
+    );
+    // --- AKHIR PERUBAHAN 9 ---
+
+    // Jika dia memilih 'Non Fleksibel' DAN kuota terpakai sudah >= batas maksimal
+    if (isNonFleksibelPilihan && kuotaNonFleksibelTerpakai >= MAKSIMAL_KUOTA_NONFLEX) {
+        pesan = `Kuota Pengajuan NonFleksibel sudah habis (Maksimal 4x).`;
+        tombolDisabled = true;
+    }
+
+    // Tampilkan pesan peringatan jika ada
+    kuotaWarningDiv.textContent = pesan;
+    kuotaWarningDiv.style.display = pesan ? 'block' : 'none';
+    
+    // Atur status tombol kirim
+    if (tombolDisabled) {
+        submitButton.disabled = true;
+    } else {
+        // Jika tidak diblokir oleh kuota,
+        // periksa juga error file (untuk kategori Fleksibel)
+        if (fileErrorDiv.textContent === '') {
+            submitButton.disabled = false;
+        }
+    }
+}
+
+function validateFile() {
+    const file = fileInput.files[0];
+    fileErrorDiv.textContent = ''; 
+    submitButton.disabled = false; 
+
+    if (!file) {
+        // Jika file dibatalkan, cek kuota lagi untuk status tombol
+        cekKuota();
+        return;
+    };
+
+    const allowedTypes = ['application/pdf', 'image/jpeg'];
+    const maxSize = 200 * 1024; // 200 KB
+
+    if (!allowedTypes.includes(file.type)) {
+        fileErrorDiv.textContent = 'Tipe file tidak valid. Harap unggah PDF atau JPG/JPEG.';
+        fileInput.value = ''; 
+        submitButton.disabled = true;
+        return;
+    }
+    if (file.size > maxSize) {
+        fileErrorDiv.textContent = `Ukuran file terlalu besar (${(file.size / 1024).toFixed(1)} KB). Maksimal 200 KB.`;
+        fileInput.value = ''; 
+        submitButton.disabled = true;
+        return;
+    }
+    // Jika file valid, cek kuota lagi untuk status tombol
+    cekKuota();
+}
+
+// Efek loading saat form disubmit
+document.getElementById('klarifikasiForm').addEventListener('submit', function(event) {
+    if (!this.checkValidity()) {
+        return;
+    }
+    submitButton.disabled = true;
+    submitButton.innerHTML = 'Sedang Mengirim...'; 
+});
+</script>
+</body>
+</html>
+

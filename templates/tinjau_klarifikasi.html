@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tinjau Klarifikasi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .signature-display { border: 1px solid #ccc; background-color: #f9f9f9; padding: 10px; border-radius: 5px; }
+        .signature-display img { max-width: 100%; height: auto; display: block; }
+        .detail-item { margin-bottom: 15px; }
+        .detail-label { font-weight: bold; color: #888; display: block; font-size: 14px; }
+        .detail-value { font-size: 18px; }
+        .form-actions { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="container">
+        <h1>Detail Pengajuan Klarifikasi</h1>
+
+        <div class="info-box">
+            <div class="detail-item">
+                <span class="detail-label">Nama Pegawai</span>
+                <span class="detail-value">{{ pengajuan['nama_pegawai'] }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Jenis Pengajuan</span>
+                <span class="detail-value">{{ pengajuan['jenis_surat'] }} untuk tanggal {{ pengajuan['tanggal_klarifikasi'].split(' ')[0] }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Tanda Tangan Pegawai</span>
+                <div class="signature-display">
+                    <img src="{{ pengajuan['signature_user'] }}" alt="Tanda Tangan Pegawai">
+                </div>
+            </div>
+        </div>
+
+        <form action="{{ url_for('proses_persetujuan') }}" method="post">
+            <input type="hidden" name="id_pengajuan" value="{{ pengajuan.id }}">
+            <input type="hidden" name="signature_atasan_data" id="signature_atasan_data">
+
+            <h2>Persetujuan Anda</h2>
+            <div class="form-group">
+                <label for="signature-canvas-atasan">Mohon bubuhkan Tanda Tangan Anda untuk menyetujui:</label>
+                <div style="border: 1px solid #ccc; border-radius: 5px; width: 100%; height: 150px;">
+                    <canvas id="signature-canvas-atasan"></canvas>
+                </div>
+                <button type="button" id="clear-signature-atasan" style="margin-top: 5px;">Hapus Tanda Tangan</button>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" name="action" value="setuju" class="btn btn-success">Setujui & Buat Surat</button>
+                <button type="submit" name="action" value="tolak" class="btn btn-danger" onclick="return handleTolak(this.form);">Tolak</button>
+                <input type="hidden" name="alasan_penolakan" value="">
+            </div>
+        </form>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('signature-canvas-atasan');
+            const signaturePad = new SignaturePad(canvas, { backgroundColor: 'rgb(255, 255, 255)' });
+            
+            function resizeCanvas() {
+                const ratio = Math.max(window.devicePixelRatio || 1, 1);
+                canvas.width = canvas.offsetWidth * ratio;
+                canvas.height = canvas.offsetHeight * ratio;
+                canvas.getContext("2d").scale(ratio, ratio);
+                signaturePad.clear();
+            }
+
+            // PERBAIKAN: Panggil resize setelah jeda singkat untuk memastikan
+            // browser selesai menghitung layout halaman.
+            setTimeout(() => {
+                resizeCanvas();
+            }, 100); // Jeda 100 milidetik
+
+            window.addEventListener("resize", resizeCanvas);
+
+            document.getElementById('clear-signature-atasan').addEventListener('click', () => {
+                signaturePad.clear();
+            });
+
+            window.handleTolak = function(form) {
+                const alasan = prompt("Silakan masukkan alasan penolakan:");
+                if (alasan) {
+                    form.alasan_penolakan.value = alasan;
+                    return true;
+                }
+                return false;
+            };
+            
+            const form = document.querySelector('form');
+            form.addEventListener('submit', function(event) {
+                // Gunakan event.submitter untuk mendeteksi tombol mana yang diklik
+                const action = event.submitter ? event.submitter.value : 'setuju';
+                
+                if (action === 'setuju') {
+                    if (signaturePad.isEmpty()) {
+                        event.preventDefault();
+                        alert('Tanda tangan atasan tidak boleh kosong untuk menyetujui!');
+                    } else {
+                        document.getElementById('signature_atasan_data').value = signaturePad.toDataURL('image/png');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

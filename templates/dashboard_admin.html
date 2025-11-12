@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Admin</title>
+<style>
+/* =================================================================== */
+/* ==                  STYLES UNTUK DASHBOARD ADMIN                 == */
+/* =================================================================== */
+
+/* --- 1. Variabel & Reset Dasar --- */
+:root {
+    --bg-container: rgba(10, 25, 47, 0.85);
+    --bg-element-light: rgba(255, 255, 255, 0.05);
+    --bg-element-dark: rgba(0, 0, 0, 0.2);
+    --border-color: rgba(255, 255, 255, 0.2);
+    --text-primary: #ffffff;
+    --text-secondary: #e0e0e0;
+    --text-muted: rgba(255, 255, 255, 0.6);
+    --primary-color: #007bff;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --info-color: #17a2b8;
+    --warning-color: #ffc107;
+    --secondary-color: #6c757d;
+    --border-radius-main: 16px;
+    --border-radius-element: 8px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- 2. Layout Utama --- */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1757145957/bg_vgrbsv.webp") fixed center top / cover;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px 10px;
+    color: var(--text-secondary);
+}
+.overlay {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6);
+    z-index: -1;
+}
+.container {
+    position: relative;
+    max-width: 1200px;
+    width: 100%;
+    background: var(--bg-container);
+    backdrop-filter: blur(8px);
+    padding: 30px;
+    border-radius: var(--border-radius-main);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+/* --- 3. Header & Judul --- */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+.header h1 {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+h2 {
+    margin: 30px 0 15px 0;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 8px;
+    font-size: 22px;
+    color: var(--text-primary);
+}
+h2:first-of-type {
+    margin-top: 0;
+}
+
+/* --- 4. Tombol (Button) & Aksi --- */
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+    margin-bottom: 30px;
+}
+.btn {
+    display: inline-block;
+    padding: 10px 18px;
+    border: none;
+    border-radius: var(--border-radius-element);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-primary);
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.3s;
+}
+.btn:hover {
+    transform: translateY(-2px);
+}
+.btn-primary { background: linear-gradient(135deg, #0d6efd, #0a58ca); }
+.btn-primary:hover { box-shadow: 0 4px 15px rgba(13, 110, 253, 0.4); }
+.btn-success { background: linear-gradient(135deg, #28a745, #1e7e34); }
+.btn-success:hover { box-shadow: 0 4px 15px rgba(25, 135, 84, 0.4); }
+.btn-danger { background: linear-gradient(135deg, #dc3545, #b02a37); }
+.btn-danger:hover { box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4); }
+.btn-info { background: linear-gradient(135deg, #17a2b8, #0c6e7d); }
+.btn-info:hover { box-shadow: 0 4px 15px rgba(23, 162, 184, 0.4); }
+.btn-warning { background: linear-gradient(135deg, #ffc107, #d39e00); }
+.btn-warning:hover { box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4); }
+.btn-secondary { background: linear-gradient(135deg, #6c757d, #495057); }
+.btn-secondary:hover { box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4); }
+
+td .btn, .btn-sm {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+/* --- 5. Forms --- */
+.report-form {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: var(--bg-element-light);
+    padding: 10px 15px;
+    border-radius: var(--border-radius-element);
+}
+.report-form label { font-weight: 600; }
+.report-form input[type="month"] {
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-element-dark);
+    color: var(--text-primary);
+    color-scheme: dark;
+}
+
+.announcement-form {
+    background: var(--bg-element-light);
+    padding: 20px;
+    border-radius: var(--border-radius-element);
+    margin-bottom: 30px;
+}
+.form-group {
+    margin-bottom: 15px;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+.form-group input[type="text"], .form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-element-dark);
+    color: var(--text-primary);
+}
+.form-group-checkbox {
+    margin-bottom: 20px;
+}
+.form-group-checkbox label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+.form-group-checkbox input[type="checkbox"] {
+    transform: scale(1.2);
+    accent-color: var(--primary-color);
+}
+
+/* --- 6. Elemen UI Lainnya (Flash Messages, Cuti Summary) --- */
+.flash-messages { list-style: none; padding: 0; margin-bottom: 20px; }
+.flash-messages li {
+    padding: 15px 20px;
+    margin-bottom: 10px;
+    border-radius: var(--border-radius-element);
+    border-left: 5px solid;
+    font-weight: 500;
+}
+.flash-messages .success { background-color: rgba(40,167,69,0.3); border-color: var(--success-color); color: #d1e7dd; }
+.flash-messages .error, .flash-messages .danger { background-color: rgba(220,53,69,0.3); border-color: var(--danger-color); color: #f8d7da; }
+
+.cuti-summary {
+    display: flex; justify-content: space-around; text-align: center;
+    margin-bottom: 20px; padding: 15px;
+    background-color: var(--bg-element-light); border-radius: var(--border-radius-element);
+}
+.cuti-summary > div p:first-child { margin: 0; font-size: 12px; color: var(--text-muted); }
+.cuti-summary > div p:last-child { margin: 0; font-size: 20px; font-weight: bold; }
+.cuti-summary > div:last-child p:last-child { color: #79ffcb; }
+
+/* --- 7. Tabel --- */
+table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+th, td { border: 1px solid var(--border-color); padding: 12px 15px; text-align: left; vertical-align: middle; }
+th { background: rgba(255,255,255,0.1); font-weight: 600; }
+tr:nth-child(even) { background: var(--bg-element-light); }
+.status-red, .red { background-color: rgba(220,53,69,0.2) !important; color: #ff8a8a; }
+.status-green, .green { background-color: rgba(25,135,84,0.2) !important; color: #79ffcb; }
+.status-yellow, .yellow { background-color: rgba(255,193,7,0.2) !important; color: #ffdd57; }
+
+/* --- 8. Modal --- */
+.modal-backdrop {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    display: none; justify-content: center; align-items: center;
+    z-index: 1000; padding: 15px;
+}
+.modal-content {
+    background: var(--bg-container); padding: 25px;
+    border-radius: var(--border-radius-main); border: 1px solid var(--border-color);
+    width: 100%; max-width: 800px; max-height: 90vh; overflow-y: auto;
+    animation: fadeIn 0.3s ease-out;
+}
+.modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 15px; margin-bottom: 20px;
+}
+.modal-header h3 { font-size: 20px; margin: 0; color: var(--text-primary); }
+.close-btn {
+    cursor: pointer; border: none; background: none;
+    font-size: 28px; font-weight: bold; color: var(--text-muted);
+    line-height: 1; transition: color 0.2s, transform 0.2s;
+}
+.close-btn:hover { color: var(--text-primary); transform: rotate(90deg); }
+.modal-body h4 { margin: 20px 0 10px 0; }
+
+/* =================================================================== */
+/* ==                 TAMPILAN RESPONSIVE (MOBILE)                  == */
+/* =================================================================== */
+@media (max-width: 768px) {
+    body { padding: 15px 5px; }
+    .container { padding: 20px 15px; }
+
+    .header { flex-direction: column; align-items: stretch; }
+    .header h1 { text-align: center; font-size: 22px; }
+
+    .actions { flex-direction: column; align-items: stretch; }
+    .actions .btn, .actions .report-form { width: 100%; }
+    .report-form { flex-direction: column; align-items: stretch; }
+
+    .announcement-form { padding: 15px; }
+    h2 { font-size: 20px; }
+
+    /* Tabel menjadi tumpukan kartu */
+    .container table thead, .modal-content table thead { display: none; }
+    .container table, .container table tbody, .container table tr, .container table td,
+    .modal-content table, .modal-content table tbody, .modal-content table tr, .modal-content table td {
+        display: block;
+    }
+    .container table tr, .modal-content table tr {
+        margin-bottom: 15px; border-radius: var(--border-radius-element);
+        border: 1px solid var(--border-color); background-color: var(--bg-element-light) !important;
+    }
+    .container table td, .modal-content table td {
+        position: relative; padding-left: 50% !important;
+        text-align: right; border-bottom: 1px dotted rgba(255,255,255,0.15);
+    }
+    .container table tr td:last-child, .modal-content table tr td:last-child {
+        border-bottom: 0;
+    }
+    .container table td::before, .modal-content table td::before {
+        content: attr(data-label); position: absolute; left: 15px;
+        width: calc(50% - 25px); padding-right: 10px; white-space: nowrap;
+        text-align: left; font-weight: bold; color: var(--text-muted);
+    }
+    td[data-label="Aksi"] .btn { width: 100%; }
+
+    .modal-content { width: 95%; padding: 20px; }
+}
+</style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="header">
+            <h1>Dashboard Admin</h1>
+           <a href="/logout" class="btn btn-danger">Logout</a>
+        </div>
+
+        <h2>Menu Aksi</h2>
+        <div class="actions">
+    <a href="{{ url_for('tambah_pengguna') }}" class="btn btn-primary">Tambah Data Akses</a>
+    <a href="{{ url_for('input_cuti') }}" class="btn btn-secondary">Input Cuti Dosen</a>
+    <a href="{{ url_for('admin_artikel_list') }}" class="btn btn-success">Kelola Artikel</a>
+    <a href="{{ url_for('atur_status_klarifikasi') }}" class="btn btn-warning">Atur Penutupan Klarifikasi</a>
+    <a href="{{ url_for('admin_manage_attendance') }}" class="btn btn-primary mb-3">Kelola Data Kehadiran</a>
+    <a href="{{ url_for('admin_manage_clarifications') }}" class="btn btn-primary mb-3">Kelola Klarifikasi</a>
+    
+    <!-- PERUBAHAN DIMULAI DARI SINI -->
+    <form action="{{ url_for('rekap_laporan_view') }}" method="post" class="report-form">
+        <label for="bulan">Laporan Bulanan:</label>
+        <input type="month" id="bulan" name="bulan" required>
+        <button type="submit" class="btn btn-success">Cek Laporan</button>
+    </form>
+    <!-- AKHIR PERUBAHAN -->
+</div>
+
+        <h2>Kelola Pengumuman</h2>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert-{{ category }}" style="padding: 10px; margin-bottom: 15px; border-radius: 5px; background-color: #198754;">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<form action="{{ url_for('dashboard_admin') }}" method="post" class="announcement-form" style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+    <div style="margin-bottom: 15px;">
+        <label for="judul" style="display: block; margin-bottom: 5px; font-weight: 600;">Judul Pengumuman (Opsional)</label>
+        <input type="text" id="judul" name="judul" value="{{ pengumuman.judul or '' }}" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: #fff;">
+    </div>
+    <div style="margin-bottom: 15px;">
+        <label for="isi" style="display: block; margin-bottom: 5px; font-weight: 600;">Isi Pengumuman</label>
+        <textarea id="isi" name="isi" rows="6" required style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: #fff;">{{ pengumuman.isi or '' }}</textarea>
+    </div>
+    <div style="margin-bottom: 20px;">
+        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+            <input type="checkbox" name="is_active" value="1" {% if pengumuman.is_active == 1 %}checked{% endif %} style="transform: scale(1.2);">
+            Tampilkan Pengumuman di Dashboard Pengguna
+        </label>
+    </div>
+    <button type="submit" class="btn btn-primary">Simpan & Kirim Pengumuman</button>
+</form>
+
+<h2>Data Akses Pengguna</h2>
+<table>
+    <thead>
+        <tr>
+            <th>NIP</th>
+            <th>Nama Lengkap</th>
+            <th>Jurusan</th>
+            <th>Role</th>
+            <th>Sisa Cuti Penting</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in users %}
+        <tr>
+            <td data-label="NIP">{{ user.nip }}</td>
+            <td data-label="Nama Lengkap">{{ user.nama_lengkap }}</td>
+            <td data-label="Jurusan">{{ user.jurusan or '-' }}</td>
+            <td data-label="Role">{{ user.role }}</td>
+            
+            <td data-label="Sisa Cuti Penting">
+                {% if user.role not in ['Admin', 'Adm'] %}
+                    {{ user.sisa_cuti_penting }} Hari
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            
+            <td data-label="Aksi">
+                {% if user.role != 'Admin' %}
+                    <button class="btn btn-info btn-sm" onclick="showAbsensi('{{ user.nip }}')">Cek Absensi</button>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+    </div>
+
+    <div class="modal-backdrop" id="absensiModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Riwayat Absensi Bulan Ini</h3>
+                <button class="close-btn" onclick="hideAbsensi()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                </div>
+        </div>
+    </div>
+
+<script>
+    // --- Variabel Global ---
+    const modal = document.getElementById('absensiModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    let currentNipInModal = null; // Menyimpan NIP yang sedang dilihat di modal
+
+    // --- Fungsi untuk Tombol Tolak (Tidak Berubah) ---
+    function handleTolak(form) {
+        const alasan = prompt("Silakan masukkan alasan penolakan:");
+        if (alasan) { form.alasan_penolakan.value = alasan; return true; }
+        return false;
+    }
+
+    // --- Fungsi 'showAbsensi' (SEKARANG HANYA MEMBUKA MODAL) ---
+    function showAbsensi(nip) {
+        currentNipInModal = nip; // Simpan NIP
+        modal.style.display = 'flex';
+        modalTitle.textContent = "Memuat data...";
+        modalBody.innerHTML = '<p style="text-align:center;">Mengambil data dari server...</p>';
+
+        // Panggil fungsi baru untuk memuat data. 
+        // Kirim 'null' untuk bulan agar server memberi kita data default (terbaru)
+        loadModalData(nip, null);
+    }
+
+    // --- Fungsi 'hideAbsensi' (DITAMBAH 1 BARIS) ---
+    function hideAbsensi() {
+        modal.style.display = 'none';
+        currentNipInModal = null; // Bersihkan NIP saat modal ditutup
+    }
+
+    // --- FUNGSI BARU UNTUK MEMUAT & ME-REFRESH DATA MODAL ---
+    async function loadModalData(nip, bulan) {
+        let url = `/get_absensi_summary/${nip}`;
+        if (bulan) {
+            url += `?bulan=${bulan}`; // Tambahkan parameter bulan jika diminta
+        }
+
+        // Tampilkan status loading jika ini adalah refresh (bukan panggilan pertama)
+        if (bulan !== null) {
+             modalBody.innerHTML = '<p style="text-align:center;">Mengambil data bulan...</p>';
+        }
+
+        try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error('Network response was not ok.');
+            const data = await response.json();
+            
+            // Set judul (hanya jika panggilan pertama)
+            if (bulan === null) {
+                modalTitle.textContent = `Riwayat Absensi: ${data.nama_lengkap}`;
+            }
+            
+            const leaveHistoryUrl = `/riwayat_cuti_bawahan/${nip}`;
+            
+            // --- Mulai membangun HTML ---
+            let contentHTML = `
+                <div class="cuti-summary" style="display: flex; justify-content: space-around; text-align: center; margin-bottom: 20px; padding: 10px; background-color: rgba(255,255,255,0.05); border-radius: 8px;">
+                    <div>
+                        <p style="margin: 0; font-size: 12px; color: #adb5bd;">Jatah Cuti Tahunan</p>
+                        <p style="margin: 0; font-size: 18px; font-weight: bold;">${data.jatah_cuti} Hari</p>
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-size: 12px; color: #adb5bd;">Cuti Terpakai</p>
+                        <p style="margin: 0; font-size: 18px; font-weight: bold;">${data.cuti_terpakai} Hari</p>
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-size: 12px; color: #adb5bd;">Sisa Cuti</p>
+                        <p style="margin: 0; font-size: 18px; font-weight: bold; color: #00ffb3;">${data.sisa_cuti} Hari</p>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <a href="${leaveHistoryUrl}" target="_blank" style="color: #66b2ff; text-decoration: underline; font-weight: 500; font-size: 14px;">
+                        Lihat Riwayat Cuti (Input Admin) di Tab Baru
+                    </a>
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <label for="modalBulanSelect" style="font-weight: 600; display: block; margin-bottom: 5px;">Tampilkan Riwayat Bulan:</label>
+                    
+                    <select id="modalBulanSelect" onchange="loadModalData(currentNipInModal, this.value)" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-element-dark); color: var(--text-primary); color-scheme: dark; font-size: 16px;">
+            `;
+
+            // Loop untuk mengisi <option> dari data JSON baru
+            if (data.available_months && data.available_months.length > 0) {
+                data.available_months.forEach(month => {
+                    const isSelected = (month.value === data.selected_month) ? 'selected' : '';
+                    contentHTML += `<option value="${month.value}" ${isSelected}>${month.name}</option>`;
+                });
+            } else {
+                contentHTML += `<option value="">Tidak ada data absensi</option>`;
+            }
+
+            contentHTML += `
+                    </select>
+                </div>
+                `;
+
+            // Cari nama bulan yang sedang dipilih untuk judul tabel
+            let selectedMonthName = data.selected_month;
+            if (data.available_months && data.available_months.length > 0) {
+                 selectedMonthName = data.available_months.find(m => m.value === data.selected_month)?.name || data.selected_month;
+            }
+
+            // Bagian Tabel Absensi (dari kode lama Anda, dengan judul dinamis)
+            contentHTML += `
+                <h4>Rekap Absensi Bulan: ${selectedMonthName}</h4>
+                <table style="width: 100%;">
+                    <thead><tr><th>Tanggal</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Status</th></tr></thead>
+                    <tbody>
+            `;
+
+            if (data.records && data.records.length > 0) {
+                data.records.forEach(rec => {
+                    // Menerapkan class warna ke <td> status, sama seperti kode asli Anda
+                    contentHTML += `
+                        <tr>
+                            <td data-label="Tanggal">${rec.tanggal_formatted}</td>
+                            <td data-label="Jam Masuk">${rec.jam_masuk_formatted}</td>
+                            <td data-label="Jam Pulang">${rec.jam_pulang_formatted}</td>
+                            <td data-label="Status" class="${rec.status_color}">${rec.status_text}</td>
+                        </tr>`;
+                });
+            } else {
+                contentHTML += `<tr><td colspan="4" style="text-align:center;">Tidak ada data absensi untuk bulan ini.</td></tr>`;
+            }
+            
+            contentHTML += `</tbody></table>`;
+            
+            // Tampilkan semua HTML yang sudah dirakit ke modal
+            modalBody.innerHTML = contentHTML;
+
+        } catch (error) {
+            console.error('Error fetching data:', error);
+            modalTitle.textContent = 'Gagal Memuat Data';
+            modalBody.innerHTML = '<p style="text-align:center; color: #ff6b6b;">Terjadi kesalahan saat mengambil data.</p>';
+        }
+    }
+</script>
+</body>
+</html>

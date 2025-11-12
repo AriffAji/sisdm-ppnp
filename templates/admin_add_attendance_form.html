@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Data Kehadiran - Admin</title>
+    <!-- CSS Internal (Gaya yang sama seperti sebelumnya) -->
+    <style>
+        /* Reset dasar */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1757145957/bg_vgrbsv.webp") repeat-y center top / cover;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 15px;
+            color: #fff;
+        }
+        .overlay {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: -1;
+        }
+        .form-container {
+            background: rgba(10, 25, 47, 0.9);
+            padding: 35px 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            backdrop-filter: blur(8px);
+            width: 100%;
+            max-width: 900px; /* Lebarkan sedikit lagi untuk layout horizontal */
+            animation: fadeIn 0.8s ease-in-out;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        h2 { margin: 0 0 15px 0; font-size: 24px; color: #fff; font-weight: 600; text-align: center; }
+        p { margin-bottom: 30px; text-align: center; color: #ccc; font-size: 15px; }
+
+        /* Form Group dan Label (Disesuaikan untuk Horizontal) */
+        .form-label { /* Ini sekarang untuk label di samping */
+            color: #ddd;
+            font-weight: 500;
+            font-size: 14px;
+            padding-top: calc(0.375rem + 1px); /* Agar sejajar vertikal dengan input */
+            padding-bottom: calc(0.375rem + 1px);
+            margin-bottom: 0; /* Hapus margin bawah */
+            text-align: right; /* Rata kanan label */
+        }
+        /* Penyesuaian jarak antar baris form */
+        .mb-3 { margin-bottom: 1.2rem !important; } /* Sedikit lebih renggang */
+
+        /* Input, Select, Textarea (Gaya tetap sama) */
+        .form-control, .form-select {
+            width: 100%; padding: 10px 15px; /* Sedikit lebih kecil padding vertikal */
+            border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; outline: none;
+            background: rgba(255,255,255,0.1); color: #fff; font-size: 14px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        select option { background: #0a192f; color: #fff; }
+        .form-control:focus, .form-select:focus {
+            border-color: #66b2ff; box-shadow: 0 0 8px rgba(102,178,255,0.6);
+            background: rgba(255,255,255,0.15);
+        }
+        .form-control::placeholder { color: #aaa; }
+        .form-text { font-size: 12px; color: #aaa; display: block; margin-top: 5px; } /* Atur teks bantuan */
+        .invalid-feedback { color: #ff8a8a; font-size: 12px; display: block; margin-top: 5px; }
+
+        /* Tombol (Gaya tetap sama) */
+        .btn { display: inline-block; padding: 12px 25px; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; transition: background 0.3s ease, transform 0.1s ease; }
+        .btn-primary { background: linear-gradient(135deg, #007bff, #0056b3); color: #fff; }
+        .btn-secondary { background: rgba(255,255,255,0.2); color: #ddd; }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary:hover { background: linear-gradient(135deg, #0069d9, #004ca3); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.3); }
+        .button-group { display: flex; justify-content: space-between; margin-top: 30px; }
+        hr { border: 0; height: 1px; background-image: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0)); margin: 30px 0; }
+
+        /* Bootstrap Alert Styling (untuk flash messages) */
+        .alert { position: relative; padding: 1rem 1rem; margin-bottom: 1rem; border: 1px solid transparent; border-radius: 0.25rem; }
+        .alert-danger { color: #f8d7da; background-color: rgba(220,53,69,0.2); border-color: rgba(220,53,69,0.4); }
+        .alert-success { color: #d1e7dd; background-color: rgba(25,135,84,0.2); border-color: rgba(25,135,84,0.4); }
+        .alert-warning { color: #fff3cd; background-color: rgba(255,193,7,0.2); border-color: rgba(255,193,7,0.4); }
+        .alert-dismissible { padding-right: 3rem; }
+        .alert-dismissible .btn-close { position: absolute; top: 0; right: 0; z-index: 2; padding: 1.25rem 1rem; background: none; border: none;}
+        .btn-close-white { filter: invert(1) grayscale(100%) brightness(200%); }
+
+    </style>
+    <!-- Tambahkan kembali link CSS Bootstrap jika ingin menggunakan Grid atau komponen lain -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="overlay"></div>
+
+    <div class="form-container">
+        <h2>Tambah Data Kehadiran Manual</h2>
+        <p>Gunakan formulir ini untuk menambahkan data kehadiran yang hilang atau terlewat.</p>
+
+        <!-- Menampilkan flash messages jika ada -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Formulir Penambahan Data - Layout Horizontal -->
+        <form method="POST" action="{{ url_for('admin_add_attendance_action') }}" class="needs-validation" novalidate>
+
+            <!-- Baris 1: NIP & Tanggal -->
+            <div class="row mb-3">
+                <label for="nip" class="col-sm-3 col-form-label form-label">Pilih Pengguna</label>
+                <div class="col-sm-9">
+                    <select class="form-select" id="nip" name="nip" required>
+                        <option value="" disabled selected>-- Pilih Pengguna (NIP - Nama) --</option>
+                        {% for user in users %}
+                            <option value="{{ user.nip }}">{{ user.nip }} - {{ user.nama_lengkap }}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="invalid-feedback">Silakan pilih pengguna.</div>
+                </div>
+            </div>
+            <div class="row mb-3">
+                 <label for="tanggal" class="col-sm-3 col-form-label form-label">Tanggal Kehadiran</label>
+                 <div class="col-sm-9">
+                    <input type="date" class="form-control" id="tanggal" name="tanggal" required>
+                    <div class="invalid-feedback">Silakan masukkan tanggal kehadiran.</div>
+                </div>
+            </div>
+
+            <!-- Baris 2: Jam Masuk & Jam Pulang -->
+            <div class="row mb-3">
+                <label for="jam_masuk" class="col-sm-3 col-form-label form-label">Jam Masuk</label>
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" id="jam_masuk" name="jam_masuk" placeholder="HH:MM atau HH:MM:SS (Kosongkan jika tidak ada)">
+                    <small class="form-text">Contoh: 07:30 atau 07:30:00</small>
+                </div>
+            </div>
+             <div class="row mb-3">
+                <label for="jam_pulang" class="col-sm-3 col-form-label form-label">Jam Pulang</label>
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" id="jam_pulang" name="jam_pulang" placeholder="HH:MM atau HH:MM:SS (Kosongkan jika tidak ada)">
+                    <small class="form-text">Contoh: 16:00 atau 16:00:00</small>
+                </div>
+            </div>
+
+            <!-- Baris 3: Status & Keterangan -->
+            <div class="row mb-3">
+                 <label for="status" class="col-sm-3 col-form-label form-label">Status</label>
+                 <div class="col-sm-9">
+                    <input type="text" class="form-control" id="status" name="status" placeholder="Kosongkan jika normal">
+                    <small class="form-text">Contoh: Disetujui (Input Admin), dll.</small>
+                </div>
+            </div>
+             <div class="row mb-3">
+                <label for="keterangan" class="col-sm-3 col-form-label form-label">Keterangan</label>
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" id="keterangan" name="keterangan" placeholder="Kosongkan jika tidak perlu">
+                    <small class="form-text">Contoh: Cuti Tahunan, Lupa Absen Masuk, dll.</small>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="button-group">
+                <a href="{{ url_for('admin_manage_attendance') }}" class="btn btn-secondary">Batal</a>
+                <button class="btn btn-primary" type="submit">Simpan Data Kehadiran</button>
+            </div>
+        </form>
+    </div> <!-- /form-container -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Script validasi Bootstrap standar
+        (function () {
+          'use strict'
+          var forms = document.querySelectorAll('.needs-validation')
+          Array.prototype.slice.call(forms)
+            .forEach(function (form) {
+              form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                  event.preventDefault()
+                  event.stopPropagation()
+                }
+                form.classList.add('was-validated')
+              }, false)
+            })
+        })()
+    </script>
+</body>
+</html>
+

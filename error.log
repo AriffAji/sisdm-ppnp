@@ -1,0 +1,105 @@
+2025-10-27 12:30:47,405 - ERROR - Exception on /submit_klarifikasi [POST] in /home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py:875
+Traceback (most recent call last):
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/sisdm.ppnp.ac.id/app.py", line 825, in submit_klarifikasi
+    jenis_surat_safe = secure_filename(jenis_surat.replace(' ', '-').replace(':', ''))
+                                       ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'replace'
+2025-10-27 12:30:51,383 - ERROR - Exception on /submit_klarifikasi [POST] in /home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py:875
+Traceback (most recent call last):
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/sisdm.ppnp.ac.id/app.py", line 825, in submit_klarifikasi
+    jenis_surat_safe = secure_filename(jenis_surat.replace(' ', '-').replace(':', ''))
+                                       ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'replace'
+2025-10-28 11:28:42,966 - ERROR - Exception on /input_cuti [POST] in /home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py:875
+Traceback (most recent call last):
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/sisdm.ppnp.ac.id/app.py", line 1717, in input_cuti
+    end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/alt/python311/lib64/python3.11/_strptime.py", line 567, in _strptime_datetime
+    tt, fraction, gmtoff_fraction = _strptime(data_string, format)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/alt/python311/lib64/python3.11/_strptime.py", line 349, in _strptime
+    raise ValueError("time data %r does not match format %r" %
+ValueError: time data '20282-08-22' does not match format '%Y-%m-%d'
+2025-10-29 08:49:15,817 - ERROR - Exception on /input_cuti [POST] in /home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py:875
+Traceback (most recent call last):
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/sisdm.ppnp.ac.id/app.py", line 1716, in input_cuti
+    start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/alt/python311/lib64/python3.11/_strptime.py", line 567, in _strptime_datetime
+    tt, fraction, gmtoff_fraction = _strptime(data_string, format)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/alt/python311/lib64/python3.11/_strptime.py", line 349, in _strptime
+    raise ValueError("time data %r does not match format %r" %
+ValueError: time data '20258-09-11' does not match format '%Y-%m-%d'
+2025-10-29 08:49:20,329 - ERROR - Exception on /input_cuti [POST] in /home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py:875
+Traceback (most recent call last):
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/virtualenv/sisdm.ppnp.ac.id/3.11/lib/python3.11/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ppnf3627/sisdm.ppnp.ac.id/app.py", line 1716, in input_cuti
+    start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/alt/python311/lib64/python3.11/_strptime.py", line 567, in _strptime_datetime
+    tt, fraction, gmtoff_fraction = _strptime(data_string, format)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/alt/python311/lib64/python3.11/_strptime.py", line 349, in _strptime
+    raise ValueError("time data %r does not match format %r" %
+ValueError: time data '20258-09-11' does not match format '%Y-%m-%d'

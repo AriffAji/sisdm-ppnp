@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rekap Laporan Absensi</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; min-height: 100vh; background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1757145957/bg_vgrbsv.webp") repeat-y center top / cover; display: flex; justify-content: center; align-items: flex-start; padding: 30px 10px; color: #e0e0e0; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: -1; }
+        .container { position: relative; z-index: 1; max-width: 95%; width: 100%; background: rgba(10, 25, 47, 0.88); backdrop-filter: blur(6px); padding: 30px; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.25); animation: fadeIn 0.8s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 15px; margin-bottom: 20px; }
+        .header h1 { font-size: 26px; font-weight: 600; color: #fff; }
+        .header a { text-decoration: none; background: rgba(255,255,255,0.1); color: #fff; padding: 10px 18px; border-radius: 8px; font-weight: 600; transition: background 0.3s; }
+        .header a:hover { background: rgba(255,255,255,0.2); }
+
+        .report-header { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 15px 20px; border-radius: 10px; margin-bottom: 25px; gap: 20px; flex-wrap: wrap; }
+        .report-header .info { text-align: right; flex-shrink: 0; } /* Tambahkan flex-shrink */
+        .report-header .info p { margin: 2px 0; font-size: 14px; }
+        .report-header .info strong { color: #61dafb; }
+        
+        /* Modifikasi Form Filter */
+        .filter-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex-grow: 1; }
+        .filter-form label { font-weight: 500; }
+        .filter-form input[type="month"], .filter-form select { background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 8px; border-radius: 6px; }
+        .filter-form button { background: linear-gradient(135deg, #007bff, #0056b3); color: #fff; padding: 9px 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .filter-group { display: flex; align-items: center; gap: 10px; margin: 5px; }
+
+        .tab-buttons { display: flex; border-bottom: 2px solid rgba(255,255,255,0.2); margin-bottom: 20px; flex-wrap: wrap; } /* Tambahkan flex-wrap */
+        .tab-btn { background: none; border: none; color: #a0b3d0; padding: 12px 20px; font-size: 16px; cursor: pointer; transition: color 0.3s, border-bottom 0.3s; border-bottom: 3px solid transparent; }
+        .tab-btn.active { color: #61dafb; border-bottom: 3px solid #61dafb; font-weight: 600; }
+        .tab-content { display: none; animation: fadeIn 0.5s; }
+        .tab-content.active { display: block; }
+
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
+        th, td { border: 1px solid rgba(255,255,255,0.2); padding: 8px 10px; text-align: center; vertical-align: middle; }
+        th { background: rgba(255,255,255,0.1); font-weight: 600; }
+        td.nama, td.keterangan { text-align: left; white-space: normal; }
+
+        .tab-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+        .tab-header h3 { font-size: 20px; color: #fff; }
+        .download-btn { display: inline-block; text-decoration: none; background: #28a745; color: #fff; padding: 8px 15px; border-radius: 8px; font-weight: 600; font-size: 13px; transition: background 0.3s; }
+        .download-btn:hover { background: #218838; }
+        .no-data { text-align: center; padding: 20px; font-style: italic; color: #a0b3d0; }
+        .jurusan-header { background-color: rgba(13, 110, 253, 0.2); font-size: 14px; font-weight: bold; text-align: left !important; }
+        
+        /* Badge untuk tab PK */
+        .pk-badge {
+            background-color: #d9534f;
+            color: white;
+            border-radius: 7px;
+            padding: 2px 6px;
+            font-size: 11px;
+            margin-left: 5px;
+            vertical-align: top;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="header">
+            <h1>Rekap Laporan Bulanan</h1>
+            <a href="{{ url_for('dashboard_admin') }}">Kembali ke Dashboard Admin</a>
+        </div>
+
+        <div class="report-header">
+            <form class="filter-form" method="POST">
+                
+                <div class="filter-group">
+                    <label for="bulan">Pilih Bulan Laporan:</label>
+                    <input type="month" id="bulan" name="bulan" value="{{ target_month }}">
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter_kondisi_pk">Filter Status PK:</label>
+                    <select name="filter_kondisi_pk" id="filter_kondisi_pk">
+                        <option value="">-- Tampilkan Semua Kondisi PK --</option>
+                        <option value="Menunggu Persetujuan" {% if filter_kondisi_pk == "Menunggu Persetujuan" %}selected{% endif %}>Menunggu Persetujuan</option>
+                        <option value="Ditolak" {% if filter_kondisi_pk == "Ditolak" %}selected{% endif %}>Ditolak</option>
+                        <option value="Kurang dari 4 Jam" {% if filter_kondisi_pk == "Kurang dari 4 Jam" %}selected{% endif %}>Kurang dari 4 Jam</option>
+                        <option value="Jam Masuk/Pulang Tidak Lengkap" {% if filter_kondisi_pk == "Jam Masuk/Pulang Tidak Lengkap" %}selected{% endif %}>Jam Masuk/Pulang Tdk Lengkap</option>
+                        <option value="Perlu Klarifikasi (Data Kosong)" {% if filter_kondisi_pk == "Perlu Klarifikasi (Data Kosong)" %}selected{% endif %}>Perlu Klarifikasi</option>
+                        <option value="Tidak Ada Kehadiran (Alpha)" {% if filter_kondisi_pk == "Tidak Ada Kehadiran (Alpha)" %}selected{% endif %}>Tidak Ada Kehadiran (Alpha)</option>
+                    </select>
+                </div>
+
+                <button type="submit" style="margin: 5px;">Lihat Laporan</button>
+
+            </form>
+            
+            <div class="info">
+                <p>Periode: <strong>{{ selected_bulan_formatted }}</strong></p>
+                <p>Jumlah Hari Kerja: <strong>{{ total_work_days }} Hari</strong></p>
+            </div>
+        </div>
+
+        <div class="tab-buttons">
+            <button class="tab-btn active" onclick="openTab(event, 'format1')">Laporan Absensi</button>
+            <button class="tab-btn" onclick="openTab(event, 'format2-pns')">Uang Makan (PNS)</button>
+            <button class="tab-btn" onclick="openTab(event, 'format2-pppk')">Uang Makan (PPPK)</button>
+            
+            <button class="tab-btn" onclick="openTab(event, 'format-pk')">
+                Detail Status PK
+                {% if pk_data %}
+                <span class="pk-badge">
+                    {{ pk_data | length }}
+                </span>
+                {% endif %}
+            </button>
+        </div>
+
+        <div id="format1" class="tab-content active">
+            <div class="tab-header">
+                <h3>Format Laporan Absensi Detail</h3>
+                <a href="{{ url_for('download_laporan') }}" class="download-btn">Download Laporan Absensi (Excel)</a>
+            </div>
+            <div class="table-wrapper">
+                {% for jurusan in report_data %}
+                <h3 style="margin-top: 20px; margin-bottom: 10px;">Jurusan: {{ jurusan.nama_jurusan }}</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nama Staf</th>
+                            {% for day in days_in_month %}<th>{{ day }}</th>{% endfor %}
+                            <th>Jumlah</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for staff in jurusan.staff_data %}
+                        <tr>
+                            <td class="nama">{{ staff.nama }}</td>
+                            {% for day in days_in_month %}
+                            <td>{{ staff.absensi.get(day, '-') }}</td>
+                            {% endfor %}
+                            <td class="keterangan">{{ staff.summary }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div id="format2-pns" class="tab-content">
+            <div class="tab-header">
+                <h3>Rekapitulasi Uang Makan Dosen PNS</h3>
+                <a href="{{ url_for('download_laporan_makan', status_asn='pns') }}" class="download-btn">Download Laporan PNS (Excel)</a>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th rowspan="2">No</th><th rowspan="2">NIP</th><th rowspan="2">Nama Lengkap</th><th rowspan="2">Jml. Hadir</th><th colspan="7">Status Ketidakhadiran</th><th rowspan="2">Keterangan Tanggal</th></tr>
+                        <tr><th>CT</th><th>CAP</th><th>CM</th><th>CB</th><th>CS</th><th>DL</th><th>Alpa</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for row in pns_data %}
+                        <tr>
+                            <td>{{ loop.index }}</td><td>{{ row.nip }}</td><td class="nama">{{ row.nama_lengkap }}</td><td>{{ row.jumlah_kehadiran }}</td>
+                            <td>{{ row.CT if row.CT > 0 else '-' }}</td><td>{{ row.CAP if row.CAP > 0 else '-' }}</td><td>{{ row.CM if row.CM > 0 else '-' }}</td>
+                            <td>{{ row.CB if row.CB > 0 else '-' }}</td><td>{{ row.CS if row.CS > 0 else '-' }}</td><td>{{ row.DL if row.DL > 0 else '-' }}</td>
+                            <td>{{ row.Alpa if row.Alpa > 0 else '-' }}</td><td class="keterangan">{{ row.keterangan_tanggal }}</td>
+                        </tr>
+                        {% else %}<tr><td colspan="12" class="no-data">Tidak ada data Dosen PNS.</td></tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="format2-pppk" class="tab-content">
+            <div class="tab-header">
+                <h3>Rekapitulasi Uang Makan Dosen PPPK</h3>
+                <a href="{{ url_for('download_laporan_makan', status_asn='pppk') }}" class="download-btn">Download Laporan PPPK (Excel)</a>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                        <thead>
+                            <tr><th rowspan="2">No</th><th rowspan="2">NIP</th><th rowspan="2">Nama Lengkap</th><th rowspan="2">Jml. Hadir</th><th colspan="7">Status Ketidakhadiran</th><th rowspan="2">Keterangan Tanggal</th></tr>
+                            <tr><th>CT</th><th>CAP</th><th>CM</th><th>CB</th><th>CS</th><th>DL</th><th>Alpa</th></tr>
+                        </thead>
+                    <tbody>
+                        {% for row in pppk_data %}
+                        <tr>
+                            <td>{{ loop.index }}</td><td>{{ row.nip }}</td><td class="nama">{{ row.nama_lengkap }}</td><td>{{ row.jumlah_kehadiran }}</td>
+                            <td>{{ row.CT if row.CT > 0 else '-' }}</td><td>{{ row.CAP if row.CAP > 0 else '-' }}</td><td>{{ row.CM if row.CM > 0 else '-' }}</td>
+                            <td>{{ row.CB if row.CB > 0 else '-' }}</td><td>{{ row.CS if row.CS > 0 else '-' }}</td><td>{{ row.DL if row.DL > 0 else '-' }}</td>
+                            <td>{{ row.Alpa if row.Alpa > 0 else '-' }}</td><td class="keterangan">{{ row.keterangan_tanggal }}</td>
+                        </tr>
+                        {% else %}<tr><td colspan="12" class="no-data">Tidak ada data Dosen PPPK.</td></tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="format-pk" class="tab-content">
+            <div class="tab-header">
+                <h3 style="color: #ffc107;">Detail Laporan Status Bermasalah (PK)</h3>
+                </div>
+            <p style="margin-bottom: 15px; color: #a0b3d0;">
+                Tab ini menampilkan semua data absensi di hari kerja yang statusnya BUKAN "Disetujui" atau "Hadir Penuh".
+                Data diurutkan berdasarkan tanggal.
+            </p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr style="background: rgba(255, 193, 7, 0.1);"> 
+                            <th>No</th>
+                            <th>Tanggal</th>
+                            <th>NIP</th>
+                            <th>Nama Lengkap</th>
+                            <th>Jurusan/Unit</th>
+                            <th style="color: #ffc107;">Kondisi Bermasalah</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if pk_data %}
+                            {% for row in pk_data %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ row.tanggal_raw.strftime('%d %B %Y') }}</td>
+                                <td>{{ row.nip }}</td>
+                                <td class="nama">{{ row.nama }}</td>
+                                <td class="nama">{{ row.jurusan }}</td>
+                                <td style="font-weight: bold; color: #ffc107;">{{ row.kondisi }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="no-data" style="background-color: rgba(40, 167, 69, 0.1); color: #28a745; font-weight: bold;">
+                                    Luar biasa! Tidak ada data bermasalah ditemukan untuk bulan {{ selected_bulan_formatted }}.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        </div> <script>
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) { tabcontent[i].style.display = "none"; }
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) { tablinks[i].className = tablinks[i].className.replace(" active", ""); }
+            document.getElementById(tabName).style.display = "block";
+            evt.currentTarget.className += " active";
+        }
+
+        // --- TAMBAHAN UNTUK MEMBUKA TAB YANG TEPAT SETELAH FILTER ---
+        document.addEventListener("DOMContentLoaded", function() {
+            // Cek apakah ada filter PK yang aktif
+            var filterPK = "{{ filter_kondisi_pk }}";
+            if (filterPK) {
+                // Jika ada, paksa buka tab 'format-pk'
+                openTab({currentTarget: document.querySelector('button[onclick="openTab(event, \'format-pk\')"]')}, 'format-pk');
+            }
+        });
+    </script>
+</body>
+</html>

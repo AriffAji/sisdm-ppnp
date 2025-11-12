@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Kajur</title>
+<style>
+    /* Reset dasar */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh; /* Ganti height ke min-height agar bisa scroll */
+        background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1757145957/bg_vgrbsv.webp") repeat-y center top / cover;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 30px 10px;
+        color: #fff;
+    }
+
+    .overlay {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.6);
+        z-index: 0;
+    }
+
+    .container {
+        position: relative;
+        z-index: 1;
+        max-width: 1000px;
+        width: 100%;
+        background: rgba(10, 25, 47, 0.85);
+        backdrop-filter: blur(6px);
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+        padding-bottom: 15px;
+        margin-bottom: 20px;
+        flex-wrap: wrap; /* Izinkan tombol untuk wrap */
+        gap: 15px;
+    }
+    
+    .header .header-actions {
+        display: flex;
+        flex-wrap: wrap; /* Izinkan tombol untuk wrap ke baris baru jika perlu */
+        gap: 10px;
+    }
+
+    .header h1 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: bold;
+        color: #fff;
+    }
+
+    /* --- Tombol di Header & Tombol Aksi Umum --- */
+    .btn {
+        text-decoration: none;
+        color: #fff;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: transform 0.2s, box-shadow 0.3s;
+        display: inline-block;
+        border: none;
+        cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-danger { background: linear-gradient(135deg, #dc3545, #a71d2a); }
+    .btn-danger:hover { box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4); }
+    .btn-info { background: linear-gradient(135deg, #0dcaf0, #0a99b8); }
+    .btn-info:hover { box-shadow: 0 4px 15px rgba(13, 202, 240, 0.4); }
+    .btn-primary { background: linear-gradient(135deg, #0d6efd, #0a58ca); }
+    .btn-primary:hover { box-shadow: 0 4px 15px rgba(13, 110, 253, 0.4); }
+    .btn-success { background: linear-gradient(135deg, #198754, #0f5132); }
+    .btn-success:hover { box-shadow: 0 4px 15px rgba(25, 135, 84, 0.4); }
+    
+    /* Tombol Aksi di dalam tabel ukurannya lebih kecil */
+    td .btn { padding: 6px 12px; font-size: 14px; }
+
+
+    .info-box {
+        background: rgba(255,255,255,0.05);
+        border-left: 5px solid #0d6efd;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+    .info-box p { margin: 6px 0; }
+
+    h2 {
+        margin: 25px 0 10px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+        padding-bottom: 6px;
+        font-size: 20px;
+        color: #fff;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+        color: #fff;
+    }
+
+    th, td {
+        border: 1px solid rgba(255,255,255,0.2);
+        padding: 12px;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    th {
+        background: rgba(255,255,255,0.1);
+        font-weight: 600;
+    }
+
+    tr:nth-child(even) { background: rgba(255,255,255,0.05); }
+
+    /* Status warna asli Anda */
+    .status-red { background-color: rgba(220,53,69,0.2); color: #ff6b6b; }
+    .status-green { background-color: rgba(25,135,84,0.2); color: #00ffb3; }
+    .status-yellow { background-color: rgba(255,193,7,0.2); color: #ffdd57; }
+
+    /* Modal */
+    .modal-backdrop {
+        position: fixed; top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.7);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 100;
+        padding: 10px;
+    }
+    .modal-content {
+        background: rgba(10,25,47,0.95);
+        padding: 20px;
+        border-radius: 12px;
+        width: 80%;
+        max-width: 800px;
+        max-height: 90vh;
+        overflow-y: auto;
+        color: #fff;
+    }
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+    }
+    .modal-header h3 { font-size: 18px; margin: 0; }
+    .close-btn {
+        cursor: pointer; border: none; background: none;
+        font-size: 24px; color: #fff; line-height: 1;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .action-icons { text-align: center; }
+    .action-icons a { 
+        font-size: 24px; text-decoration: none; 
+        color: #66b2ff; transition: color 0.3s;
+    }
+    .action-icons a:hover { color: #fff; }
+    
+    .cuti-summary {
+        display: flex; justify-content: space-around; text-align: center; 
+        margin-bottom: 20px; padding: 10px; 
+        background-color: rgba(255,255,255,0.05); 
+        border-radius: 8px;
+    }
+    .cuti-summary > div p:first-child { margin: 0; font-size: 12px; color: #adb5bd; }
+    .cuti-summary > div p:last-child { margin: 0; font-size: 18px; font-weight: bold; }
+
+    .flash-messages { list-style: none; padding: 0; margin: 0 0 20px 0; }
+    .flash-messages li { 
+        padding: 15px 20px; 
+        border-radius: 8px; 
+        border-left: 5px solid;
+        font-weight: 500;
+    }
+    .flash-messages .success { 
+        background-color: rgba(25,135,84,0.3); /* Hijau Transparan */
+        border-color: #28a745; /* Hijau Solid */
+        color: #d1e7dd; /* Teks Putih Kehijauan */
+    }
+    .flash-messages .info { 
+        background-color: rgba(13, 202, 240, 0.3); /* Biru Transparan */
+        border-color: #0dcaf0; /* Biru Solid */
+        color: #cff4fc; /* Teks Putih Kebiruan */
+    }
+    .flash-messages .danger, .flash-messages .error { 
+        background-color: rgba(220,53,69,0.3); /* Merah Transparan */
+        border-color: #dc3545; /* Merah Solid */
+        color: #f8d7da; /* Teks Putih Kemerahan */
+    }
+
+
+    /* --- Tampilan Responsif --- */
+    @media (max-width: 768px) {
+        body { padding: 15px 5px; }
+        .container { padding: 15px; }
+        .header { flex-direction: column; align-items: stretch; }
+        .header h1 { text-align: center; }
+        .header .header-actions { justify-content: center; }
+        
+        table thead { display: none; }
+        table, table tbody, table tr, table td { display: block; }
+        table tr { margin-bottom: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); }
+        table td { position: relative; padding-left: 50% !important; text-align: right; border-bottom: 1px dotted rgba(255,255,255,0.1); }
+        table td:last-child { border-bottom: 0; }
+        table td::before {
+            content: attr(data-label);
+            position: absolute; left: 10px;
+            width: calc(50% - 20px);
+            padding-right: 10px; white-space: nowrap;
+            text-align: left; font-weight: bold; color: #999;
+        }
+        td[colspan="6"], td[colspan="3"] { text-align: center !important; padding-left: 12px !important; }
+        td[colspan="6"]::before, td[colspan="3"]::before { display: none; }
+        td[data-label="Aksi"] { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+        .modal-content { width: 95%; }
+        .cuti-summary { flex-direction: column; gap: 15px; align-items: center; }
+    }
+</style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="header">
+            <h1>Dashboard Sekjur</h1>
+            <div class="header-actions">
+                <a href="{{ url_for('dashboard_dosen') }}" class="btn btn-primary">Absensi Pribadi Saya</a>
+                <a href="{{ url_for('history') }}" class="btn btn-info">Riwayat Persetujuan</a>
+                <a href="/logout" class="btn btn-danger">Logout</a>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <p><strong>Nama:</strong> {{ session['user_name'] }}</p>
+            <p><strong>Jurusan:</strong> {{ session['user_jurusan'] }}</p>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}<ul class="flash-messages">
+              {% for category, message in messages %}<li class="{{ category }}">{{ message }}</li>{% endfor %}
+            </ul>{% endif %}
+        {% endwith %}
+
+        <h2>Daftar Pengajuan Klarifikasi</h2>
+        
+        <table>
+            
+            <thead>
+                <tr>
+                    <th>Tgl Pengajuan</th>
+                    <th>Nama Dosen</th>
+                    <th>Tgl Klarifikasi</th>
+                    <th>Jenis Surat</th>
+                    <th>File Bukti</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+<tbody>
+    {% for record in records_approval %}
+    <tr>
+        <td data-label="Tgl Pengajuan">{{ record.tanggal_pengajuan.split(' ')[0] }}</td>
+        <td data-label="Nama Dosen">{{ record.nama_lengkap }}</td>
+        <td data-label="Tgl Klarifikasi">
+            {% for tgl in record.tanggal_klarifikasi_list %}
+                {{ tgl.split(' ')[0] | format_tanggal_indo }}<br>
+            {% endfor %}
+        </td>
+        <td data-label="Jenis Surat">{{ record.jenis_surat }}</td>
+        <td data-label="File Bukti" class="action-icons">
+            {% if record.file_surat_path %}
+                <a href="{{ url_for('serve_file', sub_path=record.file_surat_path) }}" target="_blank" class="btn-icon" title="Lihat Surat PDF">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </a>
+            {% elif record.file_bukti %}
+                <a href="{{ url_for('serve_file', sub_path=record.file_bukti) }}" target="_blank" class="btn-icon" title="Lihat Bukti">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </a>
+            {% else %} 
+                - 
+            {% endif %}
+        </td>
+        <td data-label="Aksi">
+            <form style="display:inline;" action="{{ url_for('proses_klarifikasi') }}" method="post">
+                <input type="hidden" name="submission_id" value="{{ record.submission_id }}">
+                <button type="submit" name="action" value="setuju" class="btn btn-success">
+                    {% if record.kategori_surat == 'Non Fleksibel' %}
+                        Tanda Tangan
+                    {% else %}
+                        Setuju
+                    {% endif %}
+                </button>
+            </form>
+            <form style="display:inline;" action="{{ url_for('proses_klarifikasi') }}" method="post" onsubmit="return handleTolak(this);">
+                <input type="hidden" name="submission_id" value="{{ record.submission_id }}">
+                <input type="hidden" name="alasan_penolakan" value="">
+                <button type="submit" name="action" value="tolak" class="btn btn-danger">Tolak</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="6" style="text-align: center;">Tidak ada pengajuan yang perlu disetujui saat ini.</td>
+    </tr>
+    {% endfor %}
+</tbody>
+        </table>
+        
+
+        <h2>Daftar Dosen Jurusan {{ session['user_jurusan'] }}</h2>
+        <table>
+            <thead>
+                <tr><th>NIP</th><th>Nama Lengkap</th><th>Aksi</th></tr>
+            </thead>
+            <tbody>
+                {% for dosen in dosen_list %}
+                <tr>
+                    <td data-label="NIP">{{ dosen.nip }}</td>
+                    <td data-label="Nama Lengkap">{{ dosen.nama_lengkap }}</td>
+                    <td data-label="Aksi Dosen"><button class="btn btn-info" onclick="showAbsensi('{{ dosen.nip }}')">Cek Absensi</button></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" style="text-align: center;">Tidak ada data dosen.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="modal-backdrop" id="absensiModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Riwayat Absensi</h3>
+                <button class="close-btn" onclick="hideAbsensi()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+<script>
+    // --- Variabel Global ---
+    const modal = document.getElementById('absensiModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    let currentNipInModal = null; // Menyimpan NIP yang sedang dilihat di modal
+
+    // --- Fungsi untuk Tombol Tolak (DARI KODE ASLI ANDA) ---
+    function handleTolak(form) {
+        const alasan = prompt("Silakan masukkan alasan penolakan:");
+        if (alasan) { form.alasan_penolakan.value = alasan; return true; }
+        return false;
+    }
+
+    // --- Fungsi 'showAbsensi' (SEKARANG HANYA MEMBUKA MODAL) ---
+    function showAbsensi(nip) {
+        currentNipInModal = nip; // Simpan NIP
+        modal.style.display = 'flex';
+        modalTitle.textContent = "Memuat data...";
+        modalBody.innerHTML = '<p style="text-align:center;">Mengambil data dari server...</p>';
+
+        // Panggil fungsi baru untuk memuat data. 
+        // Kirim 'null' untuk bulan agar server memberi kita data default (terbaru)
+        loadModalData(nip, null);
+    }
+
+    // --- Fungsi 'hideAbsensi' (DITAMBAH 1 BARIS) ---
+    function hideAbsensi() {
+        modal.style.display = 'none';
+        currentNipInModal = null; // Bersihkan NIP saat modal ditutup
+    }
+
+    // --- FUNGSI BARU UNTUK MEMUAT & ME-REFRESH DATA MODAL ---
+    async function loadModalData(nip, bulan) {
+        let url = `/get_absensi_summary/${nip}`;
+        if (bulan) {
+            url += `?bulan=${bulan}`; // Tambahkan parameter bulan jika diminta
+        }
+
+        // Tampilkan status loading jika ini adalah refresh (bukan panggilan pertama)
+        if (bulan !== null) {
+             modalBody.innerHTML = '<p style="text-align:center;">Mengambil data bulan...</p>';
+        }
+
+        try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error('Network response was not ok.');
+            const data = await response.json();
+            
+            // Set judul (hanya jika panggilan pertama)
+            if (bulan === null) {
+                modalTitle.textContent = `Riwayat Absensi: ${data.nama_lengkap}`;
+            }
+            
+            const leaveHistoryUrl = `/riwayat_cuti_bawahan/${nip}`;
+            
+            // --- Mulai membangun HTML ---
+            let contentHTML = `
+                <div class="cuti-summary">
+                    <div><p>Jatah Cuti Tahunan</p><p>${data.jatah_cuti} Hari</p></div>
+                    <div><p>Cuti Terpakai</p><p>${data.cuti_terpakai} Hari</p></div>
+                    <div><p>Sisa Cuti</p><p>${data.sisa_cuti} Hari</p></div>
+                </div>
+
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <a href="${leaveHistoryUrl}" target="_blank" style="color: #66b2ff;">Lihat Riwayat Cuti (Input Admin)</a>
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <label for="modalBulanSelect" style="font-weight: 600; display: block; margin-bottom: 5px;">Tampilkan Riwayat Bulan:</label>
+                    <select id="modalBulanSelect" onchange="loadModalData(currentNipInModal, this.value)" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.2); color: #fff; color-scheme: dark; font-size: 16px;">
+            `;
+
+            // Loop untuk mengisi <option> dari data JSON
+            if (data.available_months && data.available_months.length > 0) {
+                data.available_months.forEach(month => {
+                    const isSelected = (month.value === data.selected_month) ? 'selected' : '';
+                    contentHTML += `<option value="${month.value}" ${isSelected}>${month.name}</option>`;
+                });
+            } else {
+                contentHTML += `<option value="">Tidak ada data absensi</option>`;
+            }
+
+            contentHTML += `
+                    </select>
+                </div>
+                `;
+
+            // Cari nama bulan yang sedang dipilih untuk judul tabel
+            let selectedMonthName = data.selected_month;
+            if (data.available_months && data.available_months.length > 0) {
+                 selectedMonthName = data.available_months.find(m => m.value === data.selected_month)?.name || data.selected_month;
+            }
+
+            // Bagian Tabel Absensi
+            contentHTML += `
+                <h4>Rekap Absensi Bulan: ${selectedMonthName}</h4>
+                <table style="width: 100%;">
+                    <thead><tr><th>Tanggal</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Status</th></tr></thead>
+                    <tbody>
+            `;
+
+            if (data.records && data.records.length > 0) {
+                data.records.forEach(rec => {
+                    // Menerapkan class warna ke <td> status
+                    contentHTML += `
+                        <tr>
+                            <td data-label="Tanggal">${rec.tanggal_formatted}</td>
+                            <td data-label="Jam Masuk">${rec.jam_masuk_formatted}</td>
+                            <td data-label="Jam Pulang">${rec.jam_pulang_formatted}</td>
+                            <td data-label="Status" class="${rec.status_color}">${rec.status_text}</td>
+                        </tr>`;
+                });
+            } else {
+                contentHTML += `<tr><td colspan="4" style="text-align:center;">Tidak ada data absensi untuk bulan ini.</td></tr>`;
+            }
+            
+            contentHTML += `</tbody></table>`;
+            
+            // Tampilkan semua HTML yang sudah dirakit ke modal
+            modalBody.innerHTML = contentHTML;
+
+        } catch (error) {
+            console.error('Error fetching data:', error);
+            modalTitle.textContent = 'Gagal Memuat Data';
+            modalBody.innerHTML = '<p style="text-align:center; color: #ff6b6b;">Terjadi kesalahan saat mengambil data.</p>';
+        }
+    }
+
+    // --- Event Listener untuk klik di luar modal (DARI KODE ASLI ANDA) ---
+    window.addEventListener('click', function(event) {
+        if (event.target == modal) {
+            hideAbsensi();
+        }
+    });
+
+    // --- Script untuk Pendaftaran Push Notification (DARI KODE ASLI ANDA) ---
+    const VAPID_PUBLIC_KEY = "BBiLoQsjOUL95aidqvNnPJ-W0Aer97qBRAqHQJPST1ThMK7tc9q2XeDw2yhmQALtPNkX4yhwGPpaO00fFEDbNyQ";
+    function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - base64String.length % 4) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const rawData = window.atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; ++i) { outputArray[i] = rawData.charCodeAt(i); }
+        return outputArray;
+    }
+    async function subscribeUser() {
+        if ('serviceWorker' in navigator && 'PushManager' in window) {
+            try {
+                const registration = await navigator.serviceWorker.register('/static/sw.js');
+                const permission = await window.Notification.requestPermission();
+                if (permission !== 'granted') { return; }
+                const subscription = await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+                });
+                await fetch('/api/subscribe', { 
+                    method: 'POST',
+                    body: JSON.stringify(subscription),
+                    headers: { 'Content-Type': 'application/json' }
+                });
+     S      } catch (error) {
+                console.error('Gagal melakukan subscribe:', error);
+            }
+        }
+    }
+    subscribeUser();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Input Cuti Dosen</title>
+    <style>
+        /* Reset dasar */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1757145957/bg_vgrbsv.webp") repeat-y center top / cover;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 30px 10px;
+            color: #fff;
+        }
+        .overlay {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: -1;
+        }
+
+        /* --- LAYOUT UTAMA --- */
+        .main-wrapper {
+            display: flex;
+            gap: 25px;
+            width: 100%;
+            max-width: 1600px;
+            align-items: flex-start;
+        }
+        .form-container, .history-container {
+            background: rgba(10, 25, 47, 0.88);
+            padding: 30px 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            backdrop-filter: blur(6px);
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        .form-container {
+            flex: 1;
+            min-width: 450px;
+        }
+        .history-container {
+            flex: 1.5;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- STYLE UMUM --- */
+        h1, h2 {
+            margin: 0 0 20px 0; font-size: 22px; color: #fff;
+            font-weight: 600; letter-spacing: 0.5px;
+        }
+        .form-group { margin-bottom: 18px; text-align: left; }
+        label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 14px; color: #ddd; }
+        input, select, textarea {
+            width: 100%; padding: 12px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px; outline: none;
+            background: rgba(255,255,255,0.1);
+            color: #fff; font-size: 14px;
+        }
+        select option { background: #0a192f; color: #fff; }
+        input:focus, select:focus, textarea:focus {
+            border-color: #66b2ff;
+            box-shadow: 0 0 6px rgba(102,178,255,0.5);
+        }
+
+        /* --- STYLE TOMBOL --- */
+        .btn { display: inline-block; padding: 12px 20px; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; }
+        .btn-primary { background: linear-gradient(135deg, #007bff, #0056b3); color: #fff; }
+        .btn-secondary { background: rgba(255,255,255,0.15); color: #ddd; margin-left: 10px; }
+        .btn-delete { background: linear-gradient(135deg, #dc3545, #a71d2a); color: white; padding: 5px 10px; font-size: 13px; border-radius: 5px; }
+
+        /* --- STYLE TABEL DAN PAGINASI --- */
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { border-bottom: 1px solid rgba(255,255,255,0.15); padding: 12px; text-align: left; color: #eee; }
+        th { font-weight: 600; color: #fff; }
+        tr:last-child td { border-bottom: none; }
+        td a { color: #66b2ff; text-decoration: none; }
+        td a:hover { text-decoration: underline; }
+/* --- Style Paginasi Baru (Bootstrap-like) --- */
+        .pagination { display: flex; justify-content: center; padding: 20px 0; gap: 5px; list-style: none; /* Hapus bullet points */ }
+        .page-item .page-link {
+            position: relative;
+            display: block;
+            padding: 0.5rem 0.9rem; /* Sedikit lebih kecil */
+            text-decoration: none;
+            background-color: transparent; /* Transparan */
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ccc; /* Warna teks biasa */
+            transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+            border-radius: 8px; /* Sudut bulat */
+            font-size: 14px;
+        }
+        .page-item .page-link:hover {
+            z-index: 2;
+            color: #fff;
+            background-color: rgba(255, 255, 255, 0.15); /* Efek hover */
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        .page-item.active .page-link {
+            z-index: 3;
+            color: #fff;
+            /* Gradient hijau seperti tombol aktif Anda, sesuaikan jika perlu */
+            background: linear-gradient(135deg, #4CAF50, #367c39);
+            border-color: #4CAF50;
+            font-weight: bold;
+        }
+        .page-item.disabled .page-link {
+            color: #6c757d; /* Abu-abu */
+            pointer-events: none;
+            background-color: transparent;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        /* Mengatur sudut bulat untuk item pertama dan terakhir */
+        .page-item:first-child .page-link { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+        .page-item:last-child .page-link { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+
+        .flash-messages li {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 5px;
+        /* --- PERBAIKAN DI SINI --- */
+        white-space: normal;  /* Izinkan teks untuk turun baris */
+        word-wrap: break-word; /* Pastikan kata yang sangat panjang bisa dipotong */
+        /* Hapus atau ubah properti di bawah ini jika ada */
+        overflow: visible;
+        text-overflow: clip;
+    }
+        .alert { padding: 15px; border-radius: 8px; font-weight: 500; }
+        .alert-success { color: #d1e7dd; background-color: rgba(25,135,84,0.2); border-color: rgba(25,135,84,0.4); }
+        .alert-error { color: #f8d7da; background-color: rgba(220,53,69,0.2); border-color: rgba(220,53,69,0.4); }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 1200px) {
+            .main-wrapper { flex-direction: column; }
+            .form-container { min-width: unset; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+
+    <div class="main-wrapper">
+
+        <div class="form-container">
+            <h1>Formulir Input Cuti Staf</h1>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}{% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}{% endif %}
+            {% endwith %}
+
+            <form method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="nip_input">NIP</label>
+                    <input list="nip_list" id="nip_input" name="nip" required autocomplete="off">
+                    <datalist id="nip_list">
+                        {% for staff in list_staff %}<option value="{{ staff.nip }}">{{ staff.nama_lengkap }}</option>{% endfor %}
+                    </datalist>
+                </div>
+                <div class="form-group">
+                    <label for="nama_input">Nama Staf</label>
+                    <input list="nama_list" id="nama_input" name="nama_lengkap" required autocomplete="off">
+                    <datalist id="nama_list">
+                        {% for staff in list_staff %}<option value="{{ staff.nama_lengkap }}">{{ staff.nip }}</option>{% endfor %}
+                    </datalist>
+                </div>
+                <div class="form-group">
+                    <label for="tanggal_surat">Tanggal Surat</label>
+                    <input type="date" id="tanggal_surat" name="tanggal_surat" required>
+                </div>
+                <div class="form-group">
+                    <label for="start_date">Tanggal Mulai Cuti</label>
+                    <input type="date" id="start_date" name="start_date" required>
+                </div>
+                <div class="form-group">
+                    <label for="end_date">Tanggal Akhir Cuti</label>
+                    <input type="date" id="end_date" name="end_date" required>
+                </div>
+                <div class="form-group">
+                    <label for="jenis_cuti">Jenis Cuti/TUBEL</label>
+                    <select id="jenis_cuti" name="jenis_cuti" required>
+                        <option value="Cuti Tahunan">Cuti Tahunan</option>
+                        <option value="Cuti Besar">Cuti Besar</option>
+                        <option value="Cuti Sakit">Cuti Sakit</option>
+                        <option value="Cuti Bersalin">Cuti Bersalin</option>
+                        <option value="Cuti Alasan Penting">Cuti Alasan Penting</option>
+                        <option value="Cuti CLTN">Cuti CLTN</option>
+                        <option value="Tugas Belajar">Tugas Belajar (TUBEL)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="alasan_cuti">Alasan Cuti (Opsional)</label>
+                    <textarea id="alasan_cuti" name="alasan_cuti" rows="3" placeholder="Tuliskan alasan cuti..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="file_surat_cuti">Upload Surat Cuti (Opsional)</label>
+                    <input type="file" id="file_surat_cuti" name="file_surat_cuti">
+                </div>
+                <button type="submit" class="btn btn-primary">Simpan</button>
+                <a href="{{ url_for('dashboard_admin') }}" class="btn btn-secondary">Batal</a>
+            </form>
+        </div>
+
+        <div class="history-container">
+            <h2>Riwayat Input Cuti</h2>
+        
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <form method="get" action="{{ url_for('input_cuti') }}">
+                    <label for="per_page" style="display: inline; margin-right: 10px;">Tampilkan:</label>
+                    <select name="per_page" id="per_page" onchange="this.form.submit()" style="padding: 5px; background: rgba(255,255,255,0.1); color: white; border-color: rgba(255,255,255,0.3); border-radius: 5px;">
+                        <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
+                        <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
+                        <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>
+                        <option value="500" {% if per_page == 500 %}selected{% endif %}>500</option>
+                    </select>
+                    <label for="per_page" style="display: inline; margin-left: 10px;">entri</label>
+                </form>
+                <span style="color: #ccc; font-size: 14px;">Total: {{ total_history_count }} entri</span>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal Surat</th>
+                        <th>Nama Staf</th>
+                        <th>Jenis Cuti</th>
+                        <th>Rentang Cuti</th>
+                        <th>Surat</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for history in histories %}
+                    <tr>
+                        <td>{{ history.tanggal_surat }}</td>
+                        <td>{{ history.nama_lengkap }}</td>
+                        <td>{{ history.jenis_cuti }}</td>
+                        <td>{{ history.tanggal_mulai }} s/d {{ history.tanggal_selesai }}</td>
+                        <td>
+                            {% if history.file_surat_cuti %}
+                                <a href="{{ url_for('serve_uploaded_file', filename=history.file_surat_cuti) }}" target="_blank">Lihat</a>
+                            {% else %} - {% endif %}
+                        </td>
+                        <td>
+                            <form action="{{ url_for('delete_cuti', cuti_id=history.id) }}" method="post" onsubmit="return confirm('Anda yakin?');">
+                                <button type="submit" class="btn btn-delete">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: #bbb;">Belum ada riwayat.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div class="pagination">
+{% if total_pages > 1 %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <!-- Tombol Previous -->
+                <li class="page-item {% if current_page == 1 %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('input_cuti', page=current_page - 1, per_page=per_page) }}" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+
+                <!-- Logika Tampilan Nomor Halaman -->
+                {% set page_window = 2 %} {# Jumlah halaman di kiri/kanan halaman aktif #}
+                {% set show_first = (current_page - page_window) > 1 %}
+                {% set show_last = (current_page + page_window) < total_pages %}
+                {% set start_page = [1, current_page - page_window] | max %}
+                {% set end_page = [total_pages, current_page + page_window] | min %}
+
+                <!-- Tampilkan Halaman Pertama & Ellipsis Awal -->
+                {% if show_first %}
+                    <li class="page-item"><a class="page-link" href="{{ url_for('input_cuti', page=1, per_page=per_page) }}">1</a></li>
+                    {% if (current_page - page_window) > 2 %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endif %}
+
+                <!-- Tampilkan Jendela Halaman -->
+                {% for p in range(start_page, end_page + 1) %}
+                    <li class="page-item {% if p == current_page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('input_cuti', page=p, per_page=per_page) }}">{{ p }}</a>
+                    </li>
+                {% endfor %}
+
+                <!-- Tampilkan Ellipsis Akhir & Halaman Terakhir -->
+                {% if show_last %}
+                    {% if (current_page + page_window) < total_pages - 1 %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                    <li class="page-item"><a class="page-link" href="{{ url_for('input_cuti', page=total_pages, per_page=per_page) }}">{{ total_pages }}</a></li>
+                {% endif %}
+
+                <!-- Tombol Next -->
+                <li class="page-item {% if current_page == total_pages %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('input_cuti', page=current_page + 1, per_page=per_page) }}" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript untuk autocomplete NIP dan Nama
+        const listStaff = {{ list_staff | tojson }};
+        const nipInput = document.getElementById('nip_input');
+        const namaInput = document.getElementById('nama_input');
+
+        nipInput.addEventListener('input', function() {
+            const selectedStaff = listStaff.find(s => s.nip === this.value);
+            if (selectedStaff) {
+                namaInput.value = selectedStaff.nama_lengkap;
+            }
+        });
+
+        namaInput.addEventListener('input', function() {
+            const selectedStaff = listStaff.find(s => s.nama_lengkap === this.value);
+            if (selectedStaff) {
+                nipInput.value = selectedStaff.nip;
+            }
+        });
+    </script>
+</body>
+</html>

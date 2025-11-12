@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ form_title }}</title>
+    <script src="https://cdn.tiny.cloud/1/2q6hejvrdpxo5c8ndwckugb932w990hiod53jqgr2j7x3axh/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+    <style>
+        /* Menggunakan gaya dasar dari halaman admin Anda */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1757145957/bg_vgrbsv.webp") repeat-y center top / cover;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 30px 10px;
+            color: #fff;
+        }
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 0;
+        }
+        .container {
+            position: relative; z-index: 1;
+            max-width: 900px;
+            width: 100%;
+            background: rgba(10, 25, 47, 0.85);
+            backdrop-filter: blur(6px);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+        h1 {
+            font-size: 26px; font-weight: bold; color: #fff;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 15px; margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block; margin-bottom: 8px; font-weight: 600; color: #ccc;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%; padding: 12px; border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px; outline: none; background: rgba(255,255,255,0.1);
+            color: #fff; font-size: 16px; transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #66b2ff;
+            box-shadow: 0 0 8px rgba(102,178,255,0.5);
+        }
+        .form-group select option { background: #fff; color: #333; }
+        .form-actions {
+            margin-top: 30px; display: flex; gap: 15px;
+        }
+        .btn {
+            display: inline-block; padding: 12px 20px; border: none; border-radius: 8px;
+            color: white; cursor: pointer; text-decoration: none; font-weight: 600;
+            transition: transform 0.2s, background 0.3s; font-size: 16px;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: linear-gradient(135deg, #007bff, #0056b3); }
+        .btn-secondary { background: linear-gradient(135deg, #6c757d, #495057); }
+
+        /* --- CSS BARU UNTUK LOADER --- */
+        .loader-backdrop {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(10, 25, 47, 0.9);
+            z-index: 10;
+            display: none; /* Awalnya disembunyikan */
+            justify-content: center;
+            align-items: center;
+            border-radius: 16px;
+        }
+        .spinner {
+            width: 50px; height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .btn:disabled {
+            background: linear-gradient(135deg, #5a6268, #343a40);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* --- CSS RESPONSIVE --- */
+        @media (max-width: 768px) {
+            body { padding: 15px 5px; }
+            .container { padding: 20px; }
+            h1 { font-size: 22px; }
+            .form-actions { flex-direction: column; gap: 10px; }
+            .form-actions .btn { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="loader-backdrop" id="loader">
+            <div class="spinner"></div>
+        </div>
+
+        <h1>{{ form_title }}</h1>
+
+        <form method="post" id="artikelForm">
+            <div class="form-group">
+                <label for="judul">Judul Artikel</label>
+                <input type="text" id="judul" name="judul" value="{{ artikel.judul or '' }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="konten">Isi Konten</label>
+                <textarea id="konten" name="konten" rows="15">{{ artikel.konten or '' }}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="Published" {% if artikel and artikel.status == 'Published' %}selected{% endif %}>Published (Tampilkan ke Publik)</option>
+                    <option value="Draft" {% if not artikel or artikel.status == 'Draft' %}selected{% endif %}>Draft (Simpan sebagai Draf)</option>
+                </select>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="simpanButton">Simpan Artikel</button>
+                <a href="{{ url_for('admin_artikel_list') }}" class="btn btn-secondary">Batal</a>
+            </div>
+        </form>
+    </div>
+
+   <script>
+    // Inisialisasi TinyMCE (tidak berubah)
+    tinymce.init({
+      selector: 'textarea#konten',
+      plugins: 'paste lists link image code help wordcount',
+      toolbar: 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link | code',
+      menubar: false
+    });
+
+    // Script untuk Loading Spinner dan Validasi Manual
+    const artikelForm = document.getElementById('artikelForm');
+    const loader = document.getElementById('loader');
+    const simpanButton = document.getElementById('simpanButton');
+
+    artikelForm.addEventListener('submit', function(event) {
+        
+        // Perintah ini tetap penting: memaksa TinyMCE menyimpan kontennya ke textarea
+        tinymce.triggerSave();
+
+        // --- VALIDASI MANUAL BARU ---
+        const konten = document.getElementById('konten').value;
+        if (konten.trim() === '') {
+            alert('Isi Konten tidak boleh kosong!');
+            event.preventDefault(); // Mencegah form dikirim jika konten kosong
+            return; // Hentikan eksekusi script
+        }
+        // --- AKHIR DARI BLOK VALIDASI ---
+
+        // Jika validasi lolos, lanjutkan menampilkan loader
+        if (artikelForm.checkValidity()) {
+            loader.style.display = 'flex';
+            simpanButton.disabled = true;
+            simpanButton.innerHTML = 'Menyimpan...';
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login SI-PPNP Dosen</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
+    <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+    
+<style>
+    /* Reset dasar */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh;
+        background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1755843240/backgroundwebp_vc0pzl.webp") no-repeat center center/cover;
+        background-attachment: fixed; /* Membuat background diam saat di-scroll */
+        padding: 20px;
+    }
+
+    .overlay {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; 
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: -1; /* Pindahkan ke belakang konten */
+    }
+
+    .main-container {
+        width: 100%;
+        max-width: 380px; /* Lebar maksimum untuk login box & slider */
+        margin: 0 auto; /* Menengahkan container */
+        position: relative;
+        z-index: 1;
+    }
+
+    /* --- KOTAK LOGIN (STATIS) --- */
+    .login-container {
+        background: rgba(10, 25, 47, 0.85);
+        padding: 40px 30px;
+        border-radius: 16px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        width: 100%;
+        text-align: center;
+        color: #fff;
+        backdrop-filter: blur(6px);
+        margin-bottom: 30px; /* Memberi jarak ke slider artikel di bawahnya */
+    }
+    
+    .login-container img { width: 80px; margin-bottom: 15px; }
+    .login-container h2 { margin-bottom: 25px; color: #fff; font-size: 22px; }
+    .input-group { text-align: left; margin-bottom: 20px; }
+    .input-group label { font-size: 14px; color: #ddd; margin-bottom: 6px; display: block; }
+    .input-group input { width: 100%; padding: 12px; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; outline: none; background: rgba(255,255,255,0.1); color: #fff; }
+    .input-group input:focus { border-color: #66b2ff; box-shadow: 0 0 6px rgba(102,178,255,0.5); }
+    button { width: 100%; padding: 12px; background: linear-gradient(135deg, #007bff, #0056b3); border: none; border-radius: 8px; color: white; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .error { margin-top: 15px; color: #ff6b6b; font-size: 14px; }
+    .loader-backdrop { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10, 25, 47, 0.9); z-index: 10; display: none; justify-content: center; align-items: center; border-radius: 16px; }
+    .spinner { width: 50px; height: 50px; border: 5px solid rgba(255, 255, 255, 0.3); border-top-color: #fff; border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    button:disabled { background: linear-gradient(135deg, #5a6268, #343a40); cursor: not-allowed; }
+
+
+    /* --- (BARU) KOTAK LIVE FEED --- */
+    .live-feed-container {
+        background: rgba(10, 25, 47, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(6px);
+        border-radius: 16px;
+        padding: 20px 25px;
+        margin-bottom: 30px; /* Jarak ke artikel */
+        color: #fff;
+    }
+    .live-feed-container h6 {
+        font-weight: bold;
+        margin-bottom: 15px;
+        color: #fff;
+        text-align: center;
+        font-size: 1em;
+    }
+    .live-feed-marquee {
+        height: 150px; /* Atur ketinggian area scroll */
+        text-align: left;
+    }
+    .live-feed-item {
+        margin-bottom: 8px;
+        font-size: 0.9em;
+        color: #ddd; /* Warna teks data */
+        border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+        padding-bottom: 5px;
+        display: flex; /* Untuk merapikan nama dan jam */
+        justify-content: space-between;
+    }
+    .live-feed-item strong {
+        color: #66b2ff; /* Warna nama dosen */
+        flex: 1; /* Nama mengambil sisa ruang */
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-right: 10px;
+    }
+    .live-feed-item span {
+        color: #fff; /* Warna jam */
+        font-weight: bold;
+    }
+    /* --- (AKHIR BLOK BARU) --- */
+
+
+    /* --- KOTAK ARTIKEL (SLIDER) --- */
+    .artikel-preview-container {
+        width: 100%;
+    }
+    .artikel-preview-container h3 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .artikel-preview-container h3 a {
+        color: #fff;
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+    .artikel-preview-container h3 a:hover {
+        color: #66b2ff;
+    }
+    .swiper {
+        width: 100%;
+        padding-bottom: 30px !important; /* Ruang untuk paginasi */
+    }
+    .swiper-slide {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .swiper-pagination-bullet {
+        background: rgba(255, 255, 255, 0.5) !important;
+    }
+    .swiper-pagination-bullet-active {
+        background: #ffffff !important;
+    }
+    .artikel-card {
+        background: rgba(10, 25, 47, 0.85);
+        border-radius: 12px;
+        padding: 20px;
+        color: #ddd;
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+    .artikel-card h4 {
+        color: #fff;
+        margin-bottom: 8px;
+        font-size: 1.1em;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;  
+        overflow: hidden;
+    }
+    .artikel-card .meta {
+        font-size: 12px;
+        color: #8892b0;
+        margin-bottom: 15px;
+        flex-shrink: 0; 
+    }
+    .snippet {
+        font-size: 14px;
+        line-height: 1.5;
+        margin-bottom: 20px;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;  
+        overflow: hidden;
+    }
+    .artikel-card a {
+        color: #66b2ff;
+        text-decoration: none;
+        font-weight: bold;
+        flex-shrink: 0; 
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+        body {
+            padding: 10px; /* Kurangi padding di mobile */
+        }
+        .main-container {
+            margin-top: 10px;
+        }
+        .login-container {
+            padding: 30px 20px;
+        }
+    }
+</style>
+
+</head>
+<body>
+    <div class="overlay"></div>
+
+    <div class="main-container">
+        
+        <div class="login-container">
+            <div class="loader-backdrop" id="loader"><div class="spinner"></div></div>
+            <img src="https://res.cloudinary.com/dvul7dq3b/image/upload/v1755843240/logowebp_bqssky.webp" alt="Logo">
+            <h2>Login SI-PPNP Dosen</h2>
+            <form action="/login" method="post" id="loginForm">
+                <div class="input-group">
+                    <label for="nip">NIP</label>
+                    <input type="text" id="nip" name="nip" placeholder="Masukkan NIP" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Masukkan Password" required>
+                </div>
+                <button type="submit" id="loginButton">Login</button>
+            </form>
+            {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        </div>
+
+        
+        {% if live_feed_logs %}
+            <div class="live-feed-container">
+                <h6>🛰️ Live Absensi Hari Ini</h6>
+                
+                <marquee class="live-feed-marquee" behavior="scroll" direction="up" scrollamount="2" onmouseover="this.stop();" onmouseout="this.start();">
+                    
+                    {% for log in live_feed_logs %}
+                        <p class="live-feed-item">
+                            <strong>{{ log.nama_lengkap }}</strong> 
+                            <span>{{ log.jam_absen }}</span>
+                        </p>
+                    {% endfor %}
+        
+                </marquee>
+            </div>
+        {% endif %}
+        {% if artikel_terbaru %}
+        <div class="artikel-preview-container">
+            <h3><a href="{{ url_for('artikel_list') }}">Informasi & Artikel Terbaru</a></h3>
+
+            <div class="swiper mySwiper">
+                <div class="swiper-wrapper">
+                    
+                    {% for artikel in artikel_terbaru %}
+                    <div class="swiper-slide">
+                        <div class="artikel-card">
+                            <h4>{{ artikel.judul }}</h4>
+                            <p class="meta">Dipublikasikan pada {{ artikel.tanggal_publikasi.split(' ')[0] }}</p>
+                            <div class="snippet">{{ artikel.konten | striptags | truncate(100) }}</div>
+                            <a href="{{ url_for('artikel_detail', slug=artikel.slug) }}">Baca Selengkapnya &rarr;</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                </div>
+                <div class="swiper-pagination"></div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div> 
+
+    <script>
+        // Script loader login (tidak berubah)
+        const loginForm = document.getElementById('loginForm');
+        const loader = document.getElementById('loader');
+        const loginButton = document.getElementById('loginButton');
+        loginForm.addEventListener('submit', function() {
+            loader.style.display = 'flex';
+            loginButton.disabled = true;
+            loginButton.innerHTML = 'Memproses...';
+        });
+    </script>
+
+    <script>
+      var swiper = new Swiper(".mySwiper", {
+        loop: true,
+        
+        /* PENTING: autoHeight akan membuat slider menyesuaikan
+           tinggi dari konten artikel card. */
+        autoHeight: true, 
+
+        autoplay: {
+          delay: 5000,
+          disableOnInteraction: false,
+        },
+        pagination: {
+          el: ".swiper-pagination",
+          clickable: true,
+        },
+      });
+    </script>
+</body>
+</html>

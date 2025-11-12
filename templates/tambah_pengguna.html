@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Tambah Pengguna Baru</title>
+    <style>
+        /* (CSS Anda tidak perlu diubah, tetap sama seperti sebelumnya) */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1757145957/bg_vgrbsv.webp") repeat-y center top / cover;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 30px 10px;
+            color: #fff;
+        }
+        
+        .overlay {
+            position: fixed; /* Menggunakan fixed agar overlay menutupi viewport */
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 0;
+        }
+        .form-container {
+            position: relative;
+            z-index: 1;
+            background: rgba(10, 25, 47, 0.85);
+            padding: 35px 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            width: 420px; /* Sedikit lebih lebar */
+            animation: fadeIn 0.8s ease-in-out;
+            color: #fff;
+            backdrop-filter: blur(6px);
+        }
+        .form-container img {
+            display: block;
+            margin: 0 auto 15px;
+            width: 80px;
+        }
+        .form-container h2 {
+            margin-bottom: 25px;
+            text-align: center;
+            color: #fff;
+            font-size: 22px;
+            letter-spacing: 0.5px;
+        }
+        .input-group {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+        .input-group label {
+            font-size: 14px;
+            color: #ddd;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            outline: none;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 14px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .input-group input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: #66b2ff;
+            box-shadow: 0 0 6px rgba(102,178,255,0.5);
+        }
+
+        /* ============================================= */
+        /* PERBAIKAN 1: Memberi warna latar pada opsi dropdown */
+        /* ============================================= */
+        .input-group select option {
+            background: #0a192f; /* Warna biru gelap agar teks putih terlihat */
+            color: #fff;
+        }
+
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid transparent; /* Tambahkan border transparan untuk konsistensi */
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s, border-color 0.3s;
+            text-align: center; /* Memastikan teks di link <a> terpusat */
+            text-decoration: none; /* Menghilangkan garis bawah dari link */
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            border-color: #007bff; /* Menambahkan warna border */
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #0069d9, #004494);
+        }
+
+        /* ============================================= */
+        /* PERBAIKAN 2: Mengubah tombol Batal menjadi gaya "outline" */
+        /* ============================================= */
+        .btn-secondary {
+            background: transparent;
+            color: #ddd;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: #66b2ff;
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+
+    <div class="form-container">
+        <h2>Formulir Pengguna Baru</h2>
+
+        <form method="post">
+            <div class="input-group">
+                <label for="nip">NIP</label>
+                <input type="text" id="nip" name="nip" required>
+            </div>
+
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="text" id="password" name="password" required>
+            </div>
+
+            <div class="input-group">
+                <label for="nama_lengkap">Nama Lengkap</label>
+                <input type="text" id="nama_lengkap" name="nama_lengkap" required>
+            </div>
+
+            <div class="input-group">
+                <label for="jurusan">Unit Kerja (Singkat)</label>
+                <select id="jurusan" name="jurusan" required>
+                    <option value="">-- Pilih Unit --</option>
+                    <optgroup label="Akademik">
+                        <option value="BP">BP</option>
+                        <option value="BT">BT</option>
+                        <option value="THP">THP</option>
+                        <option value="PKH">PKH</option>
+                        <option value="RPK">RPK</option>
+                    </optgroup>
+                    <optgroup label="Non-Akademik">
+                        <option value="P3M">P3M</option>
+                        <option value="UP3M">UP3M</option>
+                        <option value="TIK">TIK</option>
+                        <option value="PP">PP</option>
+                        <option value="Pimpinan">Pimpinan</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="detail_jurusan">Nama Unit Kerja (Lengkap)</label>
+                <input type="text" id="detail_jurusan" name="detail_jurusan" required>
+            </div>
+
+            <div class="input-group">
+                <label for="role">Peran (Role)</label>
+                <!-- Dropdown Role sekarang lengkap -->
+                <select id="role" name="role" required>
+                    <option value="">-- Pilih Peran --</option>
+                    <option value="Admin">Admin</option>
+                    <option value="Direktur">Direktur</option>
+                    <option value="Wadir1">Wadir1</option>
+                    <option value="Wadir2">Wadir2</option>
+                    <option value="Wadir3">Wadir3</option>
+                    <option value="Kajur">Kajur</option>
+                    <option value="Sekjur">Sekjur</option>
+                    <option value="Dosen">Dosen</option>
+                    <option value="P3M">P3M</option>
+                    <option value="UP3M">UP3M</option>
+                    <option value="TIK">TIK</option>
+                    <option value="PP">PP</option>
+                </select>
+            </div>
+            
+            <div class="input-group">
+                <label for="id_atasan">Melapor ke (Atasan Langsung)</label>
+                <select id="id_atasan" name="id_atasan">
+                    <option value="">-- Tidak Ada Atasan (cth: Direktur) --</option>
+                    {% for superior in superiors %}
+                        <option value="{{ superior.nip }}">{{ superior.nama_lengkap }} ({{ superior.role }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="jatah_cuti">Jatah Cuti Tahunan</label>
+                <input type="number" id="jatah_cuti" name="jatah_cuti" value="12" required>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">Simpan</button>
+                <a href="{{ url_for('dashboard_admin') }}" class="btn btn-secondary">Batal</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // JavaScript Anda sebelumnya sudah bagus, kita hanya perlu memperluasnya
+        const detailUnitMap = {
+            'BP': 'Jurusan Bisnis Pertanian',
+            'BT': 'Jurusan Budidaya Tanaman',
+            'THP': 'Jurusan Teknologi Hasil Pertanian',
+            'PKH': 'Jurusan Peternakan dan Kesehatan Hewan',
+            'RPK': 'Jurusan Rekayasa Pertanian dan Komputer',
+            'P3M': 'Pusat Penelitian dan Pengabdian Masyarakat',
+            'UP3M': 'Unit Pelaksana P3M',
+            'TIK': 'Unit Pelaksana Teknis TIK',
+            'PP': 'Pusat Pembelajaran',
+            'Pimpinan': 'Pimpinan Institusi'
+        };
+
+        const jurusanSelect = document.getElementById('jurusan');
+        const detailJurusanInput = document.getElementById('detail_jurusan');
+
+        jurusanSelect.addEventListener('change', function() {
+            const selectedJurusan = this.value;
+            detailJurusanInput.value = detailUnitMap[selectedJurusan] || '';
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Artikel & Informasi</title>
+    <style>
+        /* Menggunakan gaya dasar yang konsisten dengan halaman lain */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: url("https://res.cloudinary.com/dvul7dq3b/image/upload/v1755843240/backgroundwebp_vc0pzl.webp") no-repeat center center/cover;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 30px 10px;
+        }
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 0;
+        }
+        .list-container {
+            position: relative; z-index: 1;
+            background: rgba(10, 25, 47, 0.85);
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 800px;
+            width: 100%;
+            backdrop-filter: blur(6px);
+        }
+        .list-header {
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .list-header h1 {
+            font-size: 2em;
+        }
+        .artikel-item {
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .artikel-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        .artikel-item h2 {
+            margin-bottom: 8px;
+        }
+        .artikel-item h2 a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.5em;
+            transition: color 0.3s;
+        }
+        .artikel-item h2 a:hover {
+            color: #66b2ff;
+        }
+        .artikel-item .meta {
+            font-size: 0.9em;
+            color: #8892b0;
+            margin-bottom: 15px;
+        }
+        .artikel-item .snippet {
+            color: #ccc;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;  
+            overflow: hidden;
+        }
+        .read-more {
+            display: inline-block;
+            margin-top: 15px;
+            color: #66b2ff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .back-link {
+            color: #a0b3d6;
+            text-decoration: none;
+            font-weight: 500;
+        }
+    .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        .search-form input[type="text"] {
+            flex-grow: 1; /* Agar input mengambil sisa ruang */
+            padding: 10px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 1em;
+        }
+        .search-form button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="list-container">
+        <div class="list-header">
+            <h1>Artikel & Informasi</h1>
+            <a href="{{ url_for('login') }}" class="back-link">&larr; Kembali</a>
+        </div>
+        
+        <form action="{{ url_for('artikel_list') }}" method="get" class="search-form">
+            <input type="text" name="q" placeholder="Cari judul artikel..." value="{{ search_query or '' }}">
+            <button type="submit">Cari</button>
+        </form>
+
+        {% if search_query %}
+            <h3 style="margin-bottom: 20px;">Hasil pencarian untuk: "{{ search_query }}"</h3>
+        {% endif %}
+        
+        {% for artikel in artikel_list %}
+        <div class="artikel-item">
+            <h2><a href="{{ url_for('artikel_detail', slug=artikel.slug) }}">{{ artikel.judul }}</a></h2>
+            <p class="meta">Dipublikasikan pada: {{ artikel.tanggal_publikasi.split(' ')[0] }}</p>
+            <div class="snippet">{{ artikel.konten | safe }}</div>
+            <a href="{{ url_for('artikel_detail', slug=artikel.slug) }}" class="read-more">Baca Selengkapnya &rarr;</a>
+        </div>
+        {% else %}
+            {% if search_query %}
+                <p>Tidak ada artikel yang cocok dengan pencarian Anda.</p>
+            {% else %}
+                <p>Belum ada artikel yang dipublikasikan.</p>
+            {% endif %}
+        {% endfor %}
+    </div>
+</body>
+</html>
